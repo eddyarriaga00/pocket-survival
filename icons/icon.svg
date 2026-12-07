@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#1b2a44"/><stop offset="1" stop-color="#060a13"/>
+    </radialGradient>
+    <radialGradient id="heat" cx="50%" cy="60%" r="50%">
+      <stop offset="0" stop-color="#ffb347" stop-opacity=".95"/>
+      <stop offset=".45" stop-color="#ff6a2b" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#ff6a2b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ff5a1f"/><stop offset=".6" stop-color="#ffb347"/><stop offset="1" stop-color="#fff3c4"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <circle cx="256" cy="300" r="210" fill="url(#heat)"/>
+  <g stroke="#cfe6ff" stroke-width="10" stroke-linecap="round" opacity=".9" fill="none">
+    <circle cx="256" cy="290" r="150" stroke-dasharray="18 26" opacity=".55"/>
+  </g>
+  <!-- furnace -->
+  <path d="M176 392 L196 250 H316 L336 392 Z" fill="#2a3346"/>
+  <rect x="160" y="384" width="192" height="26" rx="8" fill="#3a4560"/>
+  <rect x="226" y="170" width="60" height="90" rx="6" fill="#3a4560"/>
+  <rect x="218" y="160" width="76" height="20" rx="6" fill="#4a5675"/>
+  <path d="M256 360 C220 340 222 300 244 272 C246 296 262 300 262 300 C258 276 270 252 290 238 C286 266 312 292 300 330 C296 346 280 360 256 360 Z" fill="url(#flame)"/>
+  <!-- snow -->
+  <g fill="#eaf4ff">
+    <circle cx="96" cy="110" r="7"/><circle cx="410" cy="88" r="6"/><circle cx="440" cy="196" r="5"/>
+    <circle cx="70" cy="230" r="5"/><circle cx="150" cy="60" r="4"/><circle cx="372" cy="140" r="4"/>
+  </g>
+</svg>
