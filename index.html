@@ -51,8 +51,6 @@
       <button class="chip gem" id="cGems"><i>💎</i><b id="rGems">0</b></button>
     </div>
     <div class="row sub2">
-      <div class="hope"><small>Hope <b id="hHopeN">60</b></small><div class="bar"><i id="hHope"></i></div></div>
-      <div id="forecast" class="pill hidden"></div>
     </div>
   </header>
 
@@ -69,10 +67,6 @@
 
   <footer id="bar">
     <div class="tools">
-      <div class="seg burn" role="group" aria-label="Furnace burn">
-        <button data-burn="1">Low</button><button data-burn="2" class="on">Steady</button><button data-burn="3">Over</button>
-      </div>
-      <button class="speed" id="speedBtn"><span id="speedT">1×</span></button>
     </div>
     <nav class="nav">
       <button class="nb" id="nbHeroes"><span>⭐</span>Heroes</button>
@@ -121,7 +115,7 @@
 <div id="rotate"><div>↻<br>Turn your phone upright</div></div>
 
 <script src="js/data.js"></script>
-<script src="js/sim.js"></script>
+<script src="js/town.js"></script>
 <script src="js/meta.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/portraits.js"></script>
@@ -130,16 +124,16 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.min.js"}}</script>
 <script type="module">
 /* three.js comes in as a module; the game's own files are classic scripts that read window.THREE (the same loading as
-   PocketSoccer and PocketBasketball). No WebGL, or no three.js: the 2D view of the same camp takes over. */
+   PocketSoccer and PocketBasketball). No WebGL: a short message. */
 const load = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
 const webgl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
 let view = '2d';
 if (webgl && !/[?&]2d\b/.test(location.search)) {
-  try { window.THREE = await import('three'); await load('js/camp3d.js'); await load('js/world3d.js'); await load('js/chief.js'); view = '3d'; } catch (e) { console.warn('3D view unavailable, using 2D', e); }
+  try { window.THREE = await import('three'); await load('js/town3d.js'); await load('js/world3d.js'); await load('js/chief.js'); view = '3d'; } catch (e) { console.warn('3D view unavailable, using 2D', e); }
 }
-if (view === '2d') await load('js/camp2d.js');
 document.documentElement.dataset.view = view;
-PSV.ui.start();
+if (view === '3d') PSV.ui.start();
+else document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;inset:0;display:grid;place-items:center;background:#0c1a2b;color:#fff;font:600 18px system-ui;text-align:center;padding:24px;z-index:99">PocketSurvival needs WebGL.<br>Try another browser, or turn on hardware acceleration.</div>');
 </script>
 <script>
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

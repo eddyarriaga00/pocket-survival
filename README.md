@@ -42,7 +42,7 @@ and nothing is ever sold. Gems, speed-ups and recruit tickets all come from play
 |---|---|
 | Tap a building | Round action buttons around it: Details, Upgrade (Lv N→N+1), Speed up, Train, Collect, Move, Remove |
 | Tap a bubble | Collect what a building made (🪵 🪨 🍖). Porters carry the rest in at noon and 17:30; a full store stops work |
-| Build → pick one | It appears in the camp as a ghost: drag it, then ✓ (✕ cancels). Red = can't go there |
+| Tap a Build sign | Builds on that plot. Each plot is for one kind of building; outer plots open with the furnace level |
 | Quest card → Go / Claim | Takes you straight to the next step; Claim opens the reward |
 | Bottom row | Heroes, Bag, Build, Quests, World (Town on the map) |
 | Left column | The builder queue, training and marches, with timers; tap Free when under a minute |
@@ -70,7 +70,7 @@ node tools/winter.js 20       # twenty headless towns, 30 days each, on the real
 
 Plain JavaScript and three.js r159 (from jsDelivr, as the sister games load it), with no build step. The town and the world map are seen
 from a fixed isometric angle: low-poly models, firelight, shadows, day and night, and storms. With no WebGL, or `?2d` in
-the address, a 2D view of the same camp takes over. It is a PWA with a network-first
+the address, the game shows a short message (it needs WebGL). It is a PWA with a network-first
 service worker, so it plays offline once it has loaded. It is hosted on GitHub Pages from `main`.
 
 The world, names and art are all its own and fictional. Nothing is sold here.

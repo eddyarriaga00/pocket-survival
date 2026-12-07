@@ -235,44 +235,43 @@
 
   /* ---------- quests: the main chain ---------- */
   PSV.GOALS = [
-    { id: 'mine', text: 'Build a coal mine on a dark seam', go: 'build:coalmine', reward: { wood: 30, speed1: 2 } },
-    { id: 'hunt', text: "Build a hunter's lodge", go: 'build:hunters', reward: { food: 20, speed1: 2 } },
-    { id: 'beds', text: 'Give everyone a bed', go: 'build:tent', reward: { wood: 30 } },
-    { id: 'barracks', text: 'Build a barracks', go: 'build:barracks', reward: { food: 30, ticket: 1 } },
-    { id: 'recruit', text: 'Recruit a hero', go: 'heroes', reward: { manual: 3 } },
+    { id: 'sawmill', text: 'Build a sawmill', go: 'build:sawmill', reward: { wood: 40, speed1: 2 } },
+    { id: 'collect', text: 'Collect 20 wood from your sawmill', go: 'collect:sawmill', reward: { food: 30, speed1: 1 } },
+    { id: 'coalmine', text: 'Build a coal mine', go: 'build:coalmine', reward: { wood: 40, coal: 30 } },
+    { id: 'hunters', text: 'Build a hunting lodge', go: 'build:hunters', reward: { food: 40, chest1: 1 } },
+    { id: 'shelter3', text: 'Build a third shelter', go: 'build:shelter', reward: { wood: 60, speed5: 1 } },
+    { id: 'saw2', text: 'Upgrade the sawmill to level 2', go: 'up:sawmill', reward: { coal: 50, speed1: 2 } },
+    { id: 'furnace2', text: 'Upgrade the Great Furnace to level 2', go: 'up:furnace', reward: { chest1: 1, ticket: 1 } },
+    { id: 'barracks', text: 'Build a barracks', go: 'build:barracks', reward: { food: 60, manual: 2 } },
+    { id: 'recruit', text: 'Recruit a hero', go: 'heroes', reward: { manual: 3, gems: 10 } },
+    { id: 'train', text: 'Train 20 guards', go: 'up:barracks', reward: { food: 60, wood: 60 } },
     { id: 'gather', text: 'Gather on the world map', go: 'world', reward: { chest1: 1 } },
     { id: 'beast', text: 'Defeat a beast on the world map', go: 'world', reward: { chest1: 1, speed5: 1 } },
-    { id: 'furnace2', text: 'Upgrade the furnace to level 2', go: 'up:furnace', reward: { chest2: 1 } },
-    { id: 'cook', text: 'Build a cookhouse', go: 'build:cookhouse', reward: { speed5: 2 } },
-    { id: 'train', text: 'Train 20 guards', go: 'up:barracks', reward: { food: 60, wood: 40 } },
-    { id: 'infirmary', text: 'Build an infirmary', go: 'build:infirmary', reward: { ticket: 1 } },
-    { id: 'hub', text: 'Warm the mine: put a heat hub near it', go: 'build:hub', reward: { chest1: 1, gems: 10 } },
-    { id: 'furnace3', text: 'Upgrade the furnace to level 3', go: 'up:furnace', reward: { chest2: 1, ticket: 1 } },
+    { id: 'storehouse', text: 'Build a storehouse', go: 'build:storehouse', reward: { speed5: 2, gems: 10 } },
+    { id: 'furnace3', text: 'Upgrade the Great Furnace to level 3', go: 'up:furnace', reward: { chest2: 1, ticket: 1 } },
+    { id: 'pop', text: 'Grow the town to 20 survivors', go: 'build:shelter', reward: { chest2: 1 } },
+    { id: 'furnace4', text: 'Upgrade the Great Furnace to level 4', go: 'up:furnace', reward: { chest2: 1, gems: 20 } },
+    { id: 'cookhouse', text: 'Build a cookhouse', go: 'build:cookhouse', reward: { food: 200, ticket: 1 } },
     { id: 'beast3', text: 'Defeat a level 3 beast', go: 'world', reward: { chest2: 1 } },
-    { id: 'blizzard', text: 'Get everyone through the Great Blizzard (day 10)', go: 'up:furnace', reward: { chest3: 1 } },
-    { id: 'furnace5', text: 'Upgrade the furnace to level 5', go: 'up:furnace', reward: { chest3: 1, gems: 50 } },
+    { id: 'furnace5', text: 'Upgrade the Great Furnace to level 5', go: 'up:furnace', reward: { chest3: 1, gems: 50 } },
     { id: 'power', text: 'Reach 10,000 power', go: 'up:furnace', reward: { chest3: 1 } },
-    { id: 'furnace8', text: 'Upgrade the furnace to level 8', go: 'up:furnace', reward: { chest3: 2 } },
-    { id: 'furnace10', text: 'Max out the furnace (level 10)', go: 'up:furnace', reward: { chest3: 3, gems: 200 } },
+    { id: 'furnace7', text: 'Upgrade the Great Furnace to level 7', go: 'up:furnace', reward: { chest3: 2 } },
+    { id: 'furnace10', text: 'Max out the Great Furnace (level 10)', go: 'up:furnace', reward: { chest3: 3, gems: 200 } },
   ];
   function questDone(id) {
     const has = t => S.buildings.some(b => b.type === t && b.lv > 0);
     switch (id) {
-      case 'mine': return has('coalmine');
-      case 'hunt': return has('hunters');
-      case 'beds': return sim.beds() >= S.people.length;
-      case 'barracks': return has('barracks');
+      case 'collect': return (S.stats.collected || 0) >= 20;
+      case 'shelter3': return S.buildings.filter(b => b.type === 'shelter' && b.lv > 0).length >= 3;
+      case 'saw2': return S.buildings.some(b => b.type === 'sawmill' && b.lv >= 2);
       case 'recruit': return Object.keys(S.heroes).length >= 2;
       case 'gather': return (S.stats.gathered || 0) > 0;
       case 'beast': return (S.stats.beasts || 0) > 0;
-      case 'cook': return has('cookhouse');
       case 'train': return (S.stats.trained || 0) >= 20;
-      case 'infirmary': return has('infirmary');
-      case 'hub': return S.buildings.some(b => b.type === 'hub' && b.lv > 0 && S.buildings.some(m => m.type === 'coalmine' && Math.hypot(m.c - b.c, m.r - b.r) <= sim.HUB_R));
+      case 'pop': return S.survivors >= 20;
       case 'beast3': return !!S.stats.beast3;
-      case 'blizzard': return !!S.stats.blizzard;
       case 'power': return power() >= 10000;
-      default: { const m = /^furnace(\d+)$/.exec(id); return m ? S.level >= +m[1] : false; }
+      default: { const m = /^furnace(\d+)$/.exec(id); if (m) return S.level >= +m[1]; return has(id); }
     }
   }
   function checkQuest() {
@@ -283,7 +282,7 @@
   }
   function claimQuest() {
     const q = PSV.GOALS[S.goal]; if (!q || !S.goalReady) return false;
-    S.goal++; S.goalReady = false; S.hope = Math.min(100, S.hope + 3);
+    S.goal++; S.goalReady = false;
     grant(q.reward, 'Quest complete');
     checkQuest(); return true;
   }
@@ -333,7 +332,7 @@
   /* ---------- power ---------- */
   function power() {
     if (!S) return 0;
-    let p = S.level * 300;
+    let p = S.level * 300 + S.survivors * 10;
     for (const b of S.buildings) if (b.type !== 'furnace' && b.lv > 0) p += Math.round(40 * Math.pow(b.lv, 1.5));
     p += (S.troops + S.troopsOut) * 4 * tier();
     for (const id in S.heroes) p += heroPower(id) * 3;
@@ -370,7 +369,6 @@
   sim.on('collect', () => count('collect'));
   sim.on('build', () => count('upgrade'));
   sim.on('upgrade', () => count('upgrade'));
-  sim.on('stormEnd', e => { if (e.storm.whiteout && e.safe) { S.stats.blizzard = true; grant({ chest2: 1, gems: 20 }, 'Through the Great Blizzard'); checkQuest(); } });
   const _save = sim.save;
   sim.save = function (store) { if (S) S.rs2 = rs; return _save(store); };
 

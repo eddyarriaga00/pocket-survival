@@ -103,8 +103,8 @@
     chief() {
       const st = S(), bl = st.buildings.filter(b => b.type !== 'furnace' && b.lv > 0);
       return { title: '🔥 Chief', body: `<div class="chiefbig"><span class="em">🔥</span><div><small>Power</small><b>${fmtN(meta.power())}</b><small>Furnace level ${st.level} · Day ${sim.day()}</small></div></div>
-        <div class="stats"><div class="stat"><small>People</small><b>${st.people.length}</b></div><div class="stat"><small>Guards</small><b>${st.troops + st.troopsOut}</b></div><div class="stat"><small>Heroes</small><b>${Object.keys(st.heroes).length}/${PSV.HEROES.length}</b></div>
-        <div class="stat"><small>Buildings</small><b>${bl.length}</b></div><div class="stat"><small>Beasts beaten</small><b>${st.stats.beasts || 0}</b></div><div class="stat"><small>Lost</small><b>${st.lost}</b></div></div>
+        <div class="stats"><div class="stat"><small>People</small><b>${st.survivors}</b></div><div class="stat"><small>Guards</small><b>${st.troops + st.troopsOut}</b></div><div class="stat"><small>Heroes</small><b>${Object.keys(st.heroes).length}/${PSV.HEROES.length}</b></div>
+        <div class="stat"><small>Buildings</small><b>${bl.length}</b></div><div class="stat"><small>Beasts beaten</small><b>${st.stats.beasts || 0}</b></div><div class="stat"><small>Beds</small><b>${sim.beds()}</b></div></div>
         <h4>Battle reports</h4><div class="reports">${st.reports.map(r => `<div class="rep ${r.win ? 'win' : 'loss'}"><b>${r.win ? 'Victory' : 'Defeat'}</b> vs ${esc(r.name)} Lv ${r.lv}<small>Your power ${fmtN(r.P)} vs ${fmtN(r.Q)} · ${r.lost} of ${r.sent} guards lost</small>${r.win ? rewardRow(r.loot) : ''}</div>`).join('') || '<p class="sub">No battles yet.</p>'}</div>` };
     },
     train() {
@@ -125,7 +125,7 @@
       const left = (end - PSV.now()) / 1000, items = ['speed1', 'speed5', 'speed60'].filter(k => st.bag[k] > 0), gems = meta.gemCost(left);
       const what = target === 'train' ? `Training ${b.train.n} guards` : b.up.to === 1 ? `Building: ${B[b.up.type || b.type].name}` : `${B[b.type].name} → level ${b.up.to}`;
       return { title: '⏩ Speed up', body: `<div class="busy">${esc(what)} · ${timer(end)}</div>
-        ${left <= 60 && target !== 'train' ? '<button class="btn gold wide" data-a="free" data-v="' + target + '">Free: finish now</button>' : ''}
+        ${left <= PSV.FREE_SECS && target !== 'train' ? '<button class="btn gold wide" data-a="free" data-v="' + target + '">Free: finish now</button>' : ''}
         <div class="dlist">${items.map(k => `<div class="dq">${itemTile(k, st.bag[k])}<div class="dt"><b>${esc(I[k].name)}</b><small>−${fmtT(I[k].sec)}</small></div><button class="btn go" data-a="usesp" data-v="${k}|${target}">Use</button></div>`).join('') || '<p class="sub">No speed-ups in your bag.</p>'}</div>
         <button class="btn wide" data-a="gems" data-v="${target}" ${st.gems >= gems ? '' : 'disabled'}>Finish now · 💎 ${gems}</button>` };
     },
@@ -170,7 +170,7 @@
     speed: v => { const back = { kind: cur.kind, arg: cur.arg }; open('speed', v); cur.back = back; },
     usesp: v => { const [k, t] = v.split('|'); meta.speedWith(t === 'train' ? 'train' : +t, k); audio.cue('collect'); },
     gems: t => { meta.speedGems(t === 'train' ? 'train' : +t, secsLeft(t)); audio.cue('build'); },
-    free: t => { sim.speedUp(+t, 61); audio.cue('build'); },
+    free: t => { sim.speedUp(+t, PSV.FREE_SECS + 1); audio.cue('build'); },
     marchset: id => { open('march', id); cur.back = { kind: 'node', arg: id }; },
     hpick: v => { cur.hero = v || null; },
     tn: v => { cur.n = +v; },
@@ -191,6 +191,7 @@
     const [k, type] = v.split(':');
     setWorld(false);
     if (k === 'build') return PSV.ui.startPlacing(type);
+    if (k === 'collect') { const b = S().buildings.filter(x => x.type === type).sort((a, c) => c.store - a.store)[0]; if (!b) return PSV.ui.startPlacing(type); PSV.ui.openRing(b); return setTimeout(() => PSV.ui.point(document.querySelector('#ringBtns [data-act="collect"]') || document.querySelector('#ringBtns [data-act="upgrade"]'), 4), 80); }
     if (k === 'up') {
       const b = S().buildings.find(x => x.type === type);
       if (!b) return PSV.ui.startPlacing(type);
@@ -282,7 +283,7 @@
   $('queue').addEventListener('click', e => {
     const el = e.target.closest('[data-q]'); if (!el) return; tap();
     const [k, v] = el.dataset.q.split(':');
-    if (k === 'free') { sim.speedUp(+v, 61); return; }
+    if (k === 'free') { sim.speedUp(+v, PSV.FREE_SECS + 1); return; }
     if (k === 'b') { const b = sim.building(+v); if (b) { setWorld(false); PSV.ui.openRing(b); } return; }
     if (k === 'idle') { setWorld(false); return $('buildBtn').click(); }
     if (k === 'train') return open('train');
@@ -308,7 +309,7 @@
       $('nbQuests').classList.toggle('has', !!st.goalReady);
       // Queue: builders, training, marches
       const rows = [], now = PSV.now();
-      for (const b of st.buildings) if (b.up) { const left = (b.up.end - now) / 1000; rows.push([`b:${b.id}`, `<span>🔨</span><div><b>${esc(B[b.up.type || b.type].name)} ${b.up.to > 1 ? 'Lv ' + b.up.to : ''}</b>${timer(b.up.end)}<i class="qbar" style="--k:${Math.min(1, (now - b.up.start) / (b.up.end - b.up.start))}"></i></div>${left <= 60 ? `<em data-q="free:${b.id}">Free</em>` : ''}`, left <= 60 ? 'f' : '']); }
+      for (const b of st.buildings) if (b.up) { const left = (b.up.end - now) / 1000; rows.push([`b:${b.id}`, `<span>🔨</span><div><b>${esc(B[b.up.type || b.type].name)} ${b.up.to > 1 ? 'Lv ' + b.up.to : ''}</b>${timer(b.up.end)}<i class="qbar" style="--k:${Math.min(1, (now - b.up.start) / (b.up.end - b.up.start))}"></i></div>${left <= PSV.FREE_SECS ? `<em data-q="free:${b.id}">Free</em>` : ''}`, left <= PSV.FREE_SECS ? 'f' : '']); }
       for (let i = sim.busy(); i < sim.builders(); i++) rows.push(['idle', '<span>🔨</span><div><b>Builder idle</b><small>Tap to build</small></div>', '']);
       const bk = meta.barracks().find(x => x.train); if (bk) rows.push(['train', `<span>🛡️</span><div><b>${bk.train.n} guards</b>${timer(bk.train.end)}</div>`, '']);
       for (const m of st.world.marches) rows.push([`m:${m.id}`, `<span>${m.kind === 'beast' ? '⚔️' : '🛷'}</span><div><b>${m.phase === 'out' ? 'Marching' : m.phase === 'gather' ? 'Gathering' : 'Returning'}</b>${timer(m.end)}</div>`, '']);
@@ -325,7 +326,7 @@
       const k = b.up ? `u${b.up.end}` : `l${b.lv}`;
       if (el._k !== k) { el._k = k; el.className = 'lvb' + (b.up ? ' up' : ''); el.innerHTML = b.up ? `<i class="ub"><i></i></i>${timer(b.up.end)}` : `${b.type === 'furnace' ? st.level : b.lv}`; }
       if (b.up) el.querySelector('.ub i').style.width = Math.min(100, (PSV.now() - b.up.start) / (b.up.end - b.up.start) * 100) + '%';
-      const p = PSV.view.at(b.c + 0.5, b.r + 0.92, 0.02);
+      const p = PSV.view.at(b.c + 0.5, b.r + 1.9, 0.02);
       el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`;
     }
     for (const [id, el] of badges) if (!seenB.has(id)) { el.remove(); badges.delete(id); }

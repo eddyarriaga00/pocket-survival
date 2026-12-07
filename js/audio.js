@@ -63,13 +63,13 @@
   let crackT = 0;
   function update(dt) {
     if (!ac || !PSV.sim.S) return;
-    const S = PSV.sim.S, st = PSV.sim.stormNow(), t = ac.currentTime;
+    const S = PSV.sim.S, st = null, t = ac.currentTime;
     const w = st ? (st.whiteout ? 0.55 : 0.35) : 0.07 + PSV.sim.nightness() * 0.05;
     windGain.gain.setTargetAtTime(w, t, 0.8);
     windFilter.frequency.setTargetAtTime((st ? 700 : 380) + Math.sin(t * 0.4) * 160 + Math.sin(t * 1.7) * 60, t, 0.3);
-    fireGain.gain.setTargetAtTime(S.coal > 0 ? 0.12 + S.burn * 0.08 : 0, t, 0.3);
+    fireGain.gain.setTargetAtTime(S.coal > 0 ? 0.12 + 2 * 0.08 : 0, t, 0.3);
     crackT -= dt;
-    if (S.coal > 0 && crackT <= 0) { crackle(); crackT = Math.random() * (0.25 / S.burn); }
+    if (S.coal > 0 && crackT <= 0) { crackle(); crackT = Math.random() * (0.25 / 2); }
   }
   function setOn(v) {
     on = !!v;

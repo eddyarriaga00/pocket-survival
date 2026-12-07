@@ -100,7 +100,7 @@
   }
   function ensure() {
     const S = sim.S;
-    if (!S.chief) S.chief = { x: sim.FC + 1.6, y: sim.FR + 1.9 };
+    if (!S.chief) S.chief = { x: sim.FC + 0.5, y: sim.FR + 2.6 };
     if (!S.drops) { S.drops = []; for (let i = 0; i < 4; i++) spawn(); }
   }
   sim.on('new', () => { path = []; dest.visible = false; }); sim.on('load', () => { path = []; dest.visible = false; });

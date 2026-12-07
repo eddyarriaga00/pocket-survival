@@ -1,4 +1,12 @@
 [
+  { "id": "2026-12-07h", "v": "1.0.0", "date": "Dec 7", "name": "A fresh start: the furnace town",
+    "lines": [
+      ["new", "A new town: the Great Furnace in the middle, 14 building plots in two rings around it, each for one kind of building"],
+      ["new", "Tap a Build sign to build, tap a building to upgrade, collect or speed it up. The last three minutes of any build are free"],
+      ["new", "Sawmills, coal mines and hunting lodges work in real time, even while you are away. Tap the bubbles to collect"],
+      ["new", "The furnace burns coal. If it runs out, everyone works at half speed; nobody dies"],
+      ["feel", "Brighter, chunkier buildings that grow as they level up, walls, roads and survivors walking about"]
+    ] },
   { "id": "2026-12-07g", "v": "0.7.0", "date": "Dec 7", "name": "You are the Chief",
     "lines": [
       ["new", "You walk the town now: tap the snow and the Chief walks there, around the buildings, with the camera following"],
