@@ -11,8 +11,9 @@ the same family of plain-JavaScript, no-install, phone-first browser games, publ
 
 Research behind every decision here: [RESEARCH.md](RESEARCH.md). Working status and test steps: [ROADMAP.md](ROADMAP.md).
 
-> Status (2026-12-07): **planning, v0.2.0**. The live page is a concept board with a small playable heat toy, now in
-> the 3D angled view the game will use, so the owner can feel the core idea on a phone before the real build starts.
+> Status (2026-12-07): **v0.3.0, the first Winter is playable.** M1 (the camp) is done, plus the Winter from M3:
+> buildings, workers, food, health, Hope, events, forecast storms, the Whiteout and the thaw. The concept board moved to
+> `board.html` (the About page). Next: the Plough expedition (M2).
 > The owner's answer to the open questions: "make it a 3d angled view now … just do all ur recommendations" (§11).
 
 ---
@@ -63,8 +64,8 @@ PocketSurvival is its own game: its own world, names, art and rules. No Whiteout
   build, tap to inspect. The heat field is drawn on the snow so you see exactly who is warm.
 - **The burn:** Low, Steady, Overdrive. More burn means a wider ring and faster coal. Overdrive too long cracks the
   furnace.
-- **Day clock:** real time while the game is open, about 4 real minutes per day (the toy runs 40 s days). Night is
-  colder and darker. Work happens by day. The clock stops when the game is closed.
+- **Day clock:** real time while the game is open, 2 real minutes per day at 1× (1× to 3× speed), so a Winter is an
+  hour at 1×. Work 06:30–17:30, dinner 18:00, bed 21:30. Night is colder and darker. Work happens by day. The clock stops when the game is closed.
 - **Events:** a card with two or three choices and a visible cost, Frostpunk-style (a stranger wants in; the
   hunters want to go out in a storm; the cook is stealing).
 - **Expeditions:** launched from the Gate. See §4.
@@ -93,6 +94,22 @@ Five numbers, no more. (Whiteout's stack of gear, charms, pets, experts and VIP 
 **Survivors:** Healthy → Cold → Sick → Frostbitten → Lost. Lost is permanent in **Survival**. **Story** difficulty
 lets people get frostbitten but never lost, for players who want the camp without the grief. Traits like *Hardy*, *Cook*, *Night owl*, *Stubborn*.
 Morale is one bar: it rises with warm meals and good choices, falls with deaths and broken promises.
+
+### 3.1 How heat works (v0.3.0)
+
+Heat **adds degrees** to the outside temperature, Frostpunk-style; it does not make you warm on its own.
+
+| Source | Adds | Ring |
+|---|---|---|
+| Furnace, Low / Steady / Over | +22° / +30° / +40° (+6° per level) | 2.0 / 2.9 / 3.8 tiles (+0.6 per level) |
+| Heat hub | +24° | 1.7 tiles |
+| Storm | the outside drops to about −45°; rings shrink by 1 tile | |
+| The Whiteout (days 29–30) | −65°; rings shrink by 1.4 | |
+
+Below −5° felt, a person gets colder; above it they recover. Walls cut the cold at home (tent 40%, cabin 70%); the
+infirmary has its own stove and heals 3× (6× with a medic). The headless runner (`node tools/winter.js`) is how the
+numbers were set: a sensible camp loses about 2 people over the Winter; a camp that skips the hub, the infirmary and
+the furnace upgrade loses most of its people in the Whiteout (days 27–30), not before.
 
 ## 4. Expeditions (the skill runs)
 

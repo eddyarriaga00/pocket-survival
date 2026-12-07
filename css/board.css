@@ -96,3 +96,11 @@ footer .fine { font-size: 11px; opacity: .8; }
 .mode button { flex: 1; font: 600 12px/1 var(--disp); color: var(--mute); background: var(--panel2); border: 1px solid var(--line);
   border-radius: 999px; padding: 8px 6px; cursor: pointer; }
 .mode button.on { color: var(--ice); border-color: #3c5a80; background: #13213a; }
+
+.shots .play { display: block; text-align: center; background: linear-gradient(180deg, #ffbe5c, #ff8a3a); color: #1a0e04; text-decoration: none;
+  font: 800 17px/1 var(--disp); padding: 16px; border-radius: 16px; margin-bottom: 12px; }
+.shotrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.shotrow figure { margin: 0; }
+.shotrow img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); display: block; }
+.shotrow figcaption { color: var(--mute); font-size: 11px; margin-top: 4px; text-align: center; }
+a.pill { text-decoration: none; color: var(--ember); }

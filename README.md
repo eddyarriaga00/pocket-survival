@@ -5,10 +5,11 @@
 **Keep the furnace burning. A frozen-world city builder for your phone: portrait, one thumb, survival that can
 actually fail, short skill runs out in the snow, and nothing for sale.**
 
-**Open the concept board:** https://eddyarriaga00.github.io/pocket-survival/ (add it to your home screen)
+**Play it now:** https://eddyarriaga00.github.io/pocket-survival/ (add it to your home screen for full screen)
+· [About the game](https://eddyarriaga00.github.io/pocket-survival/board.html)
 
-> **Stage: planning (v0.2.0).** The live page is a concept board with a small playable heat toy, in the 3D angled view
-> the game will use. The real game starts at milestone M1. See [docs/PLAN.md](docs/PLAN.md).
+> **v0.3.0: the first Winter is playable.** 30 days to the Whiteout. Next up: the Plough expedition.
+> See [docs/PLAN.md](docs/PLAN.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 A Pocket game, alongside [PocketSoccer](https://github.com/eddyarriaga00/pocket-soccer),
 [PocketBasketball](https://github.com/eddyarriaga00/pocket-basketball),
@@ -27,6 +28,23 @@ PocketSurvival keeps that first hour going for the whole game:
 - **Winters end.** You have 30 days to survive the Whiteout. Then the thaw scores your camp and you start again
   somewhere new.
 
+## How to play
+
+- **Heat adds degrees.** The furnace adds +22° to +40° inside its ring; outside it's −17° and falling all Winter.
+  Below −5° people get colder: sick, frostbitten, then lost for good (Story difficulty: never lost).
+- **Build** with wood: tents (then cabins), a woodyard, a **coal mine on a dark seam**, a hunter's lodge, a cookhouse,
+  an infirmary, and heat hubs to warm the far corners. Tap a building to set its workers or upgrade it.
+- **Coal** runs the furnace: Low, Steady or Over. **Food** is eaten at dinner. **Hope** falls with losses and hunger.
+- **Haulers** take the sledge out once a day for coal and wood. **Storms** are forecast two days ahead. The
+  **Whiteout** comes on day 29. Survive to day 31 and the thaw scores your camp.
+
+| Touch | Does |
+|---|---|
+| Tap a tile | Inspect a building, or place one while building |
+| Drag | Look around the camp |
+| Pinch (or mouse wheel) | Zoom |
+| 1× / 2× / 3× | Game speed |
+
 ## Docs
 
 | | |
@@ -39,7 +57,8 @@ PocketSurvival keeps that first hour going for the whole game:
 ## Run it locally
 
 ```
-python3 tools/serve.py        # http://localhost:48251/ at phone size (390×844)
+python3 tools/serve.py        # http://localhost:48251/ at phone size (390×844); ?play skips the title, ?2d forces 2D
+node tools/winter.js 20       # twenty headless Winters on the real sim (add --lazy or --story)
 ```
 
 ## How it is built

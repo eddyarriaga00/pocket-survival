@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PocketSurvival">
+<meta name="theme-color" content="#060a13">
+<meta name="description" content="PocketSurvival: keep the furnace burning. A frozen-world city builder for your phone. 30 days to the Whiteout.">
+<meta property="og:title" content="PocketSurvival">
+<meta property="og:description" content="Keep the furnace burning. Survival that can fail, short skill runs in the snow, nothing for sale.">
+<meta property="og:image" content="icons/icon-512.png">
+<title>About · PocketSurvival</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<link rel="stylesheet" href="css/board.css">
+</head>
+<body>
+<div id="app">
+
+  <header class="top">
+    <span class="brand"><img src="icons/icon.svg" alt="" width="22" height="22"> PocketSurvival</span>
+    <a class="pill" href="./">▶ Play · v0.3.0</a>
+  </header>
+
+  <section class="hero">
+    <p class="kicker">A Pocket game · about</p>
+    <h1>Keep the<br><span class="ember">furnace</span> burning.</h1>
+    <p class="lede">A frozen-world city builder for your phone. One furnace, a ring of heat, and a camp of people who need it.
+      Survival that can actually fail, short skill runs in the snow, and <b>nothing for sale</b>.</p>
+  </section>
+
+  <section class="shots">
+    <a class="play" href="./">▶ Play PocketSurvival</a>
+    <div class="shotrow">
+      <figure><img src="img/day.jpg" alt="The camp by day" loading="lazy"><figcaption>Day: work, build, haul</figcaption></figure>
+      <figure><img src="img/night.jpg" alt="The camp at night" loading="lazy"><figcaption>Night: the ring is all there is</figcaption></figure>
+      <figure><img src="img/storm.jpg" alt="A storm" loading="lazy"><figcaption>Storms: forecast, then fog</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Six pillars</h2>
+    <div class="cards">
+      <article class="card"><span class="ico">❄️</span><h3>Survival that can fail</h3><p>Heat is a place on the map. Coal runs out. People can be lost for good.</p></article>
+      <article class="card"><span class="ico">🎮</span><h3>The ads are the game</h3><p>Plough, fish, route pipes, sledge rescues: 1–3 minute skill runs are the core, not a weekend event.</p></article>
+      <article class="card"><span class="ico">⏳</span><h3>Your time, respected</h3><p>No speed-ups, no energy, no timetables. Nothing bad happens while you're away.</p></article>
+      <article class="card"><span class="ico">🧣</span><h3>People, not population</h3><p>Every survivor has a name and a trait. Leaders join through the story, never a gacha.</p></article>
+      <article class="card"><span class="ico">🌅</span><h3>Winters end</h3><p>30 days to the Whiteout. Survive it, score the thaw, start somewhere new. No endless power creep.</p></article>
+      <article class="card"><span class="ico">📱</span><h3>Portrait, one thumb</h3><p>Home-screen app, offline first, sessions of 2–5 minutes with one real decision.</p></article>
+    </div>
+  </section>
+
+  <section>
+    <h2>The loop</h2>
+    <svg class="loop" viewBox="0 0 360 300" role="img" aria-label="Core loop diagram">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9fb0c8"/></marker>
+        <radialGradient id="fg"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="180" cy="150" r="95" fill="url(#fg)"/>
+      <g fill="none" stroke="#9fb0c8" stroke-width="1.6" marker-end="url(#ar)">
+        <path d="M214 62 Q290 80 296 128"/>
+        <path d="M290 182 Q276 246 214 246"/>
+        <path d="M146 246 Q84 246 70 182"/>
+        <path d="M64 128 Q70 80 146 62"/>
+      </g>
+      <g font-family="Archivo,system-ui" text-anchor="middle">
+        <circle cx="180" cy="150" r="34" fill="#1a2234" stroke="#ffb347"/><text x="180" y="147" fill="#ffd9a0" font-size="13" font-weight="800">CAMP</text><text x="180" y="162" fill="#9fb0c8" font-size="9">build · burn · assign</text>
+        <rect x="128" y="34" width="104" height="38" rx="12" fill="#141b29" stroke="#2c3850"/><text x="180" y="51" fill="#eaf4ff" font-size="12" font-weight="700">☀️ Day</text><text x="180" y="64" fill="#9fb0c8" font-size="9">work · events · choices</text>
+        <rect x="250" y="134" width="104" height="38" rx="12" fill="#141b29" stroke="#2c3850"/><text x="302" y="151" fill="#eaf4ff" font-size="12" font-weight="700">🛷 Expedition</text><text x="302" y="164" fill="#9fb0c8" font-size="9">1–3 min skill run</text>
+        <rect x="128" y="228" width="104" height="38" rx="12" fill="#141b29" stroke="#2c3850"/><text x="180" y="245" fill="#eaf4ff" font-size="12" font-weight="700">🌙 Night</text><text x="180" y="258" fill="#9fb0c8" font-size="9">the cold bites</text>
+        <rect x="6" y="134" width="104" height="38" rx="12" fill="#141b29" stroke="#2c3850"/><text x="58" y="151" fill="#9fd3ff" font-size="12" font-weight="700">🌨️ Storm</text><text x="58" y="164" fill="#9fb0c8" font-size="9">forecast · prepare</text>
+      </g>
+      <text x="180" y="292" text-anchor="middle" fill="#ffb347" font-family="Archivo,system-ui" font-size="10" font-weight="700">× 30 days → the Whiteout → the Thaw</text>
+    </svg>
+  </section>
+
+  <section>
+    <h2>Expeditions</h2>
+    <p class="sub">Every minigame the genre's ads show, made real and permanent.</p>
+    <div class="runs">
+      <div class="run"><span>🚜</span><b>Plough</b><small>Drag through drifts before the fuel runs out. Opens roads.</small></div>
+      <div class="run"><span>🎣</span><b>Ice fishing</b><small>Drop the line, dodge, reel up through the catch.</small></div>
+      <div class="run"><span>🔧</span><b>Heat pipes</b><small>Rotate tiles to carry steam to every hut before the frost spreads.</small></div>
+      <div class="run"><span>🛷</span><b>Sledge rescue</b><small>Swipe between lanes, pass the right gates, bring people home.</small></div>
+      <div class="run"><span>🏮</span><b>Scout</b><small>Carry a lantern through the fog before it gutters.</small></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Whiteout vs Pocket</h2>
+    <div class="vs">
+      <div class="row head"><span>The genre today</span><span>PocketSurvival</span></div>
+      <div class="row"><span>Survival fades into a menu 4X</span><span>Survival <em>is</em> the game</span></div>
+      <div class="row"><span>Ads show games that aren't there</span><span>The minigames are the expeditions</span></div>
+      <div class="row"><span>Speed-ups, VIP, gacha heroes</span><span>Nothing for sale</span></div>
+      <div class="row"><span>Rallies at fixed times</span><span>Async weekly Frostback hunt</span></div>
+      <div class="row"><span>Attacked while offline</span><span>Your camp is never raided by players</span></div>
+      <div class="row"><span>Two-week timers</span><span>Short, honest timers</span></div>
+      <div class="row"><span>Power creep forever</span><span>Winters end; Legacy is never raw power</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Roadmap</h2>
+    <ol class="road">
+      <li class="done"><b>M0 Planning</b><small>Repo, research, plan, this board</small></li>
+      <li class="done"><b>M0.2 The 3D angled view</b><small>The camp in three.js, day and night, storms, Story mode</small></li>
+      <li class="done"><b>M1 The camp</b><small>Buildings, workers, food, health, Hope, events, saves, sound</small></li>
+      <li class="done"><b>The first Winter</b><small>30 days, forecast storms, the Whiteout, the thaw (from M3)</small></li>
+      <li><b>M2 Plough</b><small>The first expedition</small></li>
+            <li><b>M4 The look</b><small>Proper models, snow and heat shaders, sound</small></li>
+      <li><b>M5 Four more runs</b><small>Fishing, pipes, sledge, scout</small></li>
+      <li><b>M6 Raiders</b><small>30-second palisade fights, troop triangle</small></li>
+      <li><b>M7–M8 Online</b><small>Cloud save, the Frostback hunt, leaderboards</small></li>
+    </ol>
+  </section>
+
+  <footer>
+    <p>Read the <a href="https://github.com/eddyarriaga00/pocket-survival/blob/main/docs/PLAN.md">plan</a>,
+      the <a href="https://github.com/eddyarriaga00/pocket-survival/blob/main/docs/RESEARCH.md">research</a> and the
+      <a href="https://github.com/eddyarriaga00/pocket-survival/blob/main/docs/ROADMAP.md">roadmap</a>.</p>
+    <p class="fine">A Pocket game, alongside PocketSoccer, PocketBasketball, PocketFootball and PocketFall. Fictional world. Nothing is sold here.</p>
+  </footer>
+</div>
+
+<div id="rotate"><div>↻<br>Turn your phone upright</div></div>
+
+
+<script>
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

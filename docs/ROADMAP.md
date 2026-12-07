@@ -8,6 +8,7 @@ Update this file after every item.
 - **Branch:** commit on `main` and push `main` (as in the sister games). Every push redeploys the live GitHub Pages
   site, so run "How to test" before pushing.
 - **Rollback points** (newest first; the commit is the last good `main` before that change):
+  - `9c18999`, before the first playable Winter: the game moved to index.html, the board to board.html (2026-12-07).
   - `852e3be`, before the 3D angled view, the shared sim, Story difficulty and the answered questions (2026-12-07).
 
 ## How to test
@@ -16,8 +17,11 @@ Update this file after every item.
 2. Concept board: the heat toy runs in 3D. Tapping snow places a tent on the tile you tapped, the burn buttons change
    the ring, storms come and go, night falls, and there are no console errors. `?2d` must give the 2D fallback.
    Headless screenshots: Chromium with `--use-angle=swiftshader --enable-unsafe-swiftshader`.
-3. From M1: `node tools/winter.js 20` runs twenty headless Winters on the real sim. Every Winter must end, and the
-   save must round-trip.
+3. `node tools/winter.js 20` runs twenty headless Winters on the real sim with a simple auto-player; `--lazy` plays
+   badly, `--story` uses Story difficulty. Every Winter must end, and the save must round-trip. Balance at v0.3.0:
+   good camp 16/16 thaws, about 1.5–2.5 lost; lazy camp loses most people in the Whiteout.
+4. In the browser: `?play` skips the title, `?2d` forces the 2D view. `PSV.sim` is on the console
+   (`PSV.sim.S.t = 29 * PSV.sim.DAY` jumps to the Whiteout).
 
 ## Status
 
@@ -35,15 +39,20 @@ Update this file after every item.
 - [x] Story difficulty (no one is lost), saved in `pocketsurvival.settings.v1`
 - [x] PLAN §11: every open question answered
 
-### M1 The camp in 3D
-- [ ] `js/sim.js`: a seeded fixed-step sim (heat field, burn, coal, workers, survivor states, day clock)
-- [ ] Build menu: drag a building onto the grid, tap to inspect, a heat overlay toggle
-- [ ] Six buildings: furnace, tent, woodyard, coal pile, hunter's lodge, cookhouse
-- [ ] Local save `pocketsurvival.save.v1`, export and import
-- [ ] `tools/winter.js` headless runner
+### M1 The camp, and the first Winter from M3 (2026-12-07) ✅ v0.3.0
+- [x] `js/sim.js`: seeded, fixed-step (0.1 s) sim with no DOM: felt temperature, burn and strain, coal, workers and
+      jobs, homes, food at dinner, health states, Hope, events, goals, haulers, storms, the Whiteout, the thaw, score
+- [x] Seven buildings + furnace levels: tent → cabin, woodyard, coal mine (on seams), hunter's lodge, cookhouse,
+      infirmary, heat hub; build sheet, placement tiles (green warm, blue cold), info sheets with workers ± and upgrades
+- [x] Eight event cards with visible costs; eight goals that teach the camp
+- [x] Title screen, Continue/New Winter, Survival/Story, menu, how-to, thaw and game-over screens, best score
+- [x] Save `pocketsurvival.save.v1` every 15 s and on leaving; the camp keeps working a little while you are away
+- [x] Pan, pinch and wheel zoom; game speed 1×/2×/3×; synthesized wind, fire and cues (`js/audio.js`)
+- [x] `tools/winter.js` headless runner and balance pass
+- [ ] Export/import a save as text (moved to M7)
 
 ### M2 First expedition: Plough
-### M3 The first Winter
+### M3 The rest of the Winter: more events, raiders' warnings, leaders joining through the story
 ### M4 The look (models, shaders, sound)
 ### M5 Fishing, Pipes, Sledge, Scout
 ### M6 Raiders

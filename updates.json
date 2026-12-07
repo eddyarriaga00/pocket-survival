@@ -1,14 +1,54 @@
 [
+  { "id": "2026-12-07c", "v": "0.3.0", "date": "Dec 7", "name": "The first Winter",
+    "lines": [
+      ["new", "A real game: 30 days to the Whiteout, then the thaw scores your camp"],
+      ["new", "Seven buildings: tents and cabins, woodyard, coal mine, hunter's lodge, cookhouse, infirmary, heat hub"],
+      ["new", "Workers, food at dinner, sickness and frostbite, Hope, and people with names and traits"],
+      ["new", "Forecast storms, event cards with hard choices, goals that teach the camp, daily haulers"],
+      ["feel", "Heat adds degrees: even inside the ring the Whiteout can kill"],
+      ["look", "Pan and pinch the camp; green tiles are warm, blue are cold"],
+      ["feel", "Wind and fire sound, game speed 1× to 3×, saves on your phone"]
+    ] },
   { "id": "2026-12-07b", "v": "0.2.0", "date": "Dec 7", "name": "The camp in 3D",
     "lines": [
+  { "id": "2026-12-07c", "v": "0.3.0", "date": "Dec 7", "name": "The first Winter",
+    "lines": [
+      ["new", "A real game: 30 days to the Whiteout, then the thaw scores your camp"],
+      ["new", "Seven buildings: tents and cabins, woodyard, coal mine, hunter's lodge, cookhouse, infirmary, heat hub"],
+      ["new", "Workers, food at dinner, sickness and frostbite, Hope, and people with names and traits"],
+      ["new", "Forecast storms, event cards with hard choices, goals that teach the camp, daily haulers"],
+      ["feel", "Heat adds degrees: even inside the ring the Whiteout can kill"],
+      ["look", "Pan and pinch the camp; green tiles are warm, blue are cold"],
+      ["feel", "Wind and fire sound, game speed 1× to 3×, saves on your phone"]
+    ] },
       ["look", "The camp is 3D now: an angled view with firelight, shadows, pines and falling snow"],
       ["feel", "Night falls and the furnace glow matters more; storms close in with fog"],
       ["new", "Story difficulty: people get frostbitten but are never lost"]
     ] },
   { "id": "2026-12-07a", "v": "0.1.0", "date": "Dec 7", "name": "First light",
     "lines": [
+  { "id": "2026-12-07c", "v": "0.3.0", "date": "Dec 7", "name": "The first Winter",
+    "lines": [
+      ["new", "A real game: 30 days to the Whiteout, then the thaw scores your camp"],
+      ["new", "Seven buildings: tents and cabins, woodyard, coal mine, hunter's lodge, cookhouse, infirmary, heat hub"],
+      ["new", "Workers, food at dinner, sickness and frostbite, Hope, and people with names and traits"],
+      ["new", "Forecast storms, event cards with hard choices, goals that teach the camp, daily haulers"],
+      ["feel", "Heat adds degrees: even inside the ring the Whiteout can kill"],
+      ["look", "Pan and pinch the camp; green tiles are warm, blue are cold"],
+      ["feel", "Wind and fire sound, game speed 1× to 3×, saves on your phone"]
+    ] },
   { "id": "2026-12-07b", "v": "0.2.0", "date": "Dec 7", "name": "The camp in 3D",
     "lines": [
+  { "id": "2026-12-07c", "v": "0.3.0", "date": "Dec 7", "name": "The first Winter",
+    "lines": [
+      ["new", "A real game: 30 days to the Whiteout, then the thaw scores your camp"],
+      ["new", "Seven buildings: tents and cabins, woodyard, coal mine, hunter's lodge, cookhouse, infirmary, heat hub"],
+      ["new", "Workers, food at dinner, sickness and frostbite, Hope, and people with names and traits"],
+      ["new", "Forecast storms, event cards with hard choices, goals that teach the camp, daily haulers"],
+      ["feel", "Heat adds degrees: even inside the ring the Whiteout can kill"],
+      ["look", "Pan and pinch the camp; green tiles are warm, blue are cold"],
+      ["feel", "Wind and fire sound, game speed 1× to 3×, saves on your phone"]
+    ] },
       ["look", "The camp is 3D now: an angled view with firelight, shadows, pines and falling snow"],
       ["feel", "Night falls and the furnace glow matters more; storms close in with fog"],
       ["new", "Story difficulty: people get frostbitten but are never lost"]
