@@ -1,4 +1,13 @@
 [
+  { "id": "2026-12-07d", "v": "0.4.0", "date": "Dec 7", "name": "Hands on the camp",
+    "lines": [
+      ["new", "Tap a building: round action buttons pop up around it (Details, Upgrade, Workers, Move, Remove; the furnace's burn)"],
+      ["new", "Resource bubbles: what a building makes waits over it. Tap to collect. Porters carry the rest at noon and 17:30, but a full store stops work"],
+      ["new", "Placing: the building appears in the camp as a ghost. Drag it, then ✓ (or ✕). Red means it can't go there"],
+      ["new", "Move any building, any time"],
+      ["new", "The goal card has a Go button that takes you straight to it, and a hand shows where to tap"],
+      ["feel", "The camera glides after a swipe, eases to what you tap, and pinch zooms where your fingers are"]
+    ] },
   { "id": "2026-12-07c", "v": "0.3.0", "date": "Dec 7", "name": "The first Winter",
     "lines": [
       ["new", "A real game: 30 days to the Whiteout, then the thaw scores your camp"],

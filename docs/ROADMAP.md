@@ -8,6 +8,7 @@ Update this file after every item.
 - **Branch:** commit on `main` and push `main` (as in the sister games). Every push redeploys the live GitHub Pages
   site, so run "How to test" before pushing.
 - **Rollback points** (newest first; the commit is the last good `main` before that change):
+  - `88680a6`, before the city-builder controls (action ring, bubbles, drag-to-place), 2026-12-07.
   - `9c18999`, before the first playable Winter: the game moved to index.html, the board to board.html (2026-12-07).
   - `852e3be`, before the 3D angled view, the shared sim, Story difficulty and the answered questions (2026-12-07).
 
@@ -19,7 +20,8 @@ Update this file after every item.
    Headless screenshots: Chromium with `--use-angle=swiftshader --enable-unsafe-swiftshader`.
 3. `node tools/winter.js 20` runs twenty headless Winters on the real sim with a simple auto-player; `--lazy` plays
    badly, `--story` uses Story difficulty. Every Winter must end, and the save must round-trip. Balance at v0.3.0:
-   good camp 16/16 thaws, about 1.5–2.5 lost; lazy camp loses most people in the Whiteout.
+   good camp 16/16 thaws, about 1.5–2.5 lost; lazy camp loses most people in the Whiteout; `--notap` (never taps the
+   bubbles) still thaws but loses about 5.
 4. In the browser: `?play` skips the title, `?2d` forces the 2D view. `PSV.sim` is on the console
    (`PSV.sim.S.t = 29 * PSV.sim.DAY` jumps to the Whiteout).
 
@@ -50,6 +52,14 @@ Update this file after every item.
 - [x] Pan, pinch and wheel zoom; game speed 1×/2×/3×; synthesized wind, fire and cues (`js/audio.js`)
 - [x] `tools/winter.js` headless runner and balance pass
 - [ ] Export/import a save as text (moved to M7)
+
+### M1.5 City-builder controls (2026-12-07) ✅ v0.4.0
+- [x] Tap a building → a ring of round action buttons around it (Details, Upgrade, Workers, Collect, Move, Remove; burn)
+- [x] Resource bubbles over buildings; tap to collect with a fly-to-the-HUD effect. Stores cap at 40% of a day's work;
+      porters carry the rest at noon and 17:30. `--notap` in winter.js: never tapping costs about 3 more lives a Winter
+- [x] Ghost placement: the building appears on the best free tile, drag it (snaps to tiles), ✓ / ✕; Move uses the same
+- [x] Goal card with Go (opens the right placement or the furnace's Upgrade) and a pointing hand
+- [x] Camera: momentum after a swipe, eases to a tapped building, pinch/wheel zoom about the fingers
 
 ### M2 First expedition: Plough
 ### M3 The rest of the Winter: more events, raiders' warnings, leaders joining through the story

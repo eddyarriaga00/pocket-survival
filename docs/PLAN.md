@@ -13,7 +13,8 @@ Research behind every decision here: [RESEARCH.md](RESEARCH.md). Working status 
 
 > Status (2026-12-07): **v0.3.0, the first Winter is playable.** M1 (the camp) is done, plus the Winter from M3:
 > buildings, workers, food, health, Hope, events, forecast storms, the Whiteout and the thaw. The concept board moved to
-> `board.html` (the About page). Next: the Plough expedition (M2).
+> `board.html` (the About page). v0.4.0 adds the city-builder controls players of the genre expect: tap a building for
+> round action buttons, tap bubbles to collect, drag a ghost building and ✓, a goal card with Go. Next: the Plough (M2).
 > The owner's answer to the open questions: "make it a 3d angled view now … just do all ur recommendations" (§11).
 
 ---

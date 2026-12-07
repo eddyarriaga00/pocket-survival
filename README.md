@@ -8,7 +8,7 @@ actually fail, short skill runs out in the snow, and nothing for sale.**
 **Play it now:** https://eddyarriaga00.github.io/pocket-survival/ (add it to your home screen for full screen)
 · [About the game](https://eddyarriaga00.github.io/pocket-survival/board.html)
 
-> **v0.3.0: the first Winter is playable.** 30 days to the Whiteout. Next up: the Plough expedition.
+> **v0.4.0: the first Winter is playable,** with tap-a-building action buttons, resource bubbles and drag-to-place. 30 days to the Whiteout. Next up: the Plough expedition.
 > See [docs/PLAN.md](docs/PLAN.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 A Pocket game, alongside [PocketSoccer](https://github.com/eddyarriaga00/pocket-soccer),
@@ -40,9 +40,11 @@ PocketSurvival keeps that first hour going for the whole game:
 
 | Touch | Does |
 |---|---|
-| Tap a tile | Inspect a building, or place one while building |
-| Drag | Look around the camp |
-| Pinch (or mouse wheel) | Zoom |
+| Tap a building | Round action buttons around it: Details, Upgrade, Workers, Move, Remove (the furnace: its burn) |
+| Tap a bubble | Collect what a building made (🪵 🪨 🍖). Porters carry the rest in at noon and 17:30; a full store stops work |
+| Build → pick one | It appears in the camp as a ghost: drag it, then ✓ (✕ cancels). Red = can't go there |
+| Goal card → Go | Takes you straight to the next step; a hand shows where to tap |
+| Drag / pinch | Look around (it glides) / zoom where your fingers are |
 | 1× / 2× / 3× | Game speed |
 
 ## Docs
@@ -58,7 +60,7 @@ PocketSurvival keeps that first hour going for the whole game:
 
 ```
 python3 tools/serve.py        # http://localhost:48251/ at phone size (390×844); ?play skips the title, ?2d forces 2D
-node tools/winter.js 20       # twenty headless Winters on the real sim (add --lazy or --story)
+node tools/winter.js 20       # twenty headless Winters on the real sim (add --lazy, --notap or --story)
 ```
 
 ## How it is built
