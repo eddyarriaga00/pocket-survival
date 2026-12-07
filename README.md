@@ -8,7 +8,7 @@ actually fail, short skill runs out in the snow, and nothing for sale.**
 **Play it now:** https://eddyarriaga00.github.io/pocket-survival/ (add it to your home screen for full screen)
 · [About the game](https://eddyarriaga00.github.io/pocket-survival/board.html)
 
-> **v0.4.0: the first Winter is playable,** with tap-a-building action buttons, resource bubbles and drag-to-place. 30 days to the Whiteout. Next up: the Plough expedition.
+> **v0.4.0: the first Winter is playable,** with tap-a-building action buttons, resource bubbles, drag-to-place, and (v0.5.0) a full graphics pass. 30 days to the Whiteout. Next up: the Plough expedition.
 > See [docs/PLAN.md](docs/PLAN.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 A Pocket game, alongside [PocketSoccer](https://github.com/eddyarriaga00/pocket-soccer),
@@ -59,7 +59,7 @@ PocketSurvival keeps that first hour going for the whole game:
 ## Run it locally
 
 ```
-python3 tools/serve.py        # http://localhost:48251/ at phone size (390×844); ?play skips the title, ?2d forces 2D
+python3 tools/serve.py        # http://localhost:48251/ at phone size (390×844); ?play skips the title, ?2d forces 2D, ?hq keeps full resolution
 node tools/winter.js 20       # twenty headless Winters on the real sim (add --lazy, --notap or --story)
 ```
 

@@ -8,6 +8,7 @@ Update this file after every item.
 - **Branch:** commit on `main` and push `main` (as in the sister games). Every push redeploys the live GitHub Pages
   site, so run "How to test" before pushing.
 - **Rollback points** (newest first; the commit is the last good `main` before that change):
+  - `ebd2e63`, before the graphics pass (remodelled buildings, people, plaza, paths, fence, glow, frost), 2026-12-07.
   - `88680a6`, before the city-builder controls (action ring, bubbles, drag-to-place), 2026-12-07.
   - `9c18999`, before the first playable Winter: the game moved to index.html, the board to board.html (2026-12-07).
   - `852e3be`, before the 3D angled view, the shared sim, Story difficulty and the answered questions (2026-12-07).
@@ -60,6 +61,16 @@ Update this file after every item.
 - [x] Ghost placement: the building appears on the best free tile, drag it (snaps to tiles), ✓ / ✕; Move uses the same
 - [x] Goal card with Go (opens the right placement or the furnace's Upgrade) and a pointing hand
 - [x] Camera: momentum after a swipe, eases to a tapped building, pinch/wheel zoom about the fingers
+
+### Graphics pass (2026-12-07) ✅ v0.5.0
+- [x] Canvas textures made in code (snow sparkle, flagstones, logs, planks, a flag); no image files to load
+- [x] Remodelled furnace (plaza, ribs, glowing grille, brass rim, five flames, embers) and every building (icicles, lit
+      windows, mine cart and wheel, cauldron, flag); halos for everything that glows, brighter at night
+- [x] People with walking legs and arms, hoods, varied coats and scarves, faces that go blue with the cold, breath
+- [x] Trodden paths and footprints redrawn as the camp changes; a fence with a torch-lit gate and a road west
+- [x] Instanced, vertex-coloured scenery (about 300 trees, rocks, drifts, fence): about 160 draw calls in a busy camp
+- [x] Storm ground drift, two layers of snowfall, a night vignette, frost over the screen edges in the cold
+- [x] Adaptive resolution: drops a step when frames are slow (`?hq` turns it off for screenshots)
 
 ### M2 First expedition: Plough
 ### M3 The rest of the Winter: more events, raiders' warnings, leaders joining through the story

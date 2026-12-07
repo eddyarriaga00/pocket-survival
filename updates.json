@@ -1,4 +1,13 @@
 [
+  { "id": "2026-12-07e", "v": "0.5.0", "date": "Dec 7", "name": "A warmer-looking cold",
+    "lines": [
+      ["look", "Every building remodelled: log cabins with lit windows and icicles, a mine with a turning wheel and a coal cart, the cook's cauldron, the infirmary's flag"],
+      ["look", "A bigger furnace on a stone plaza, with flickering flames and embers rising into the dark"],
+      ["look", "People walk with legs and arms, wear hoods and scarves, and turn blue as they get cold. You can see their breath"],
+      ["look", "Sparkling snow, trodden paths and footprints to every door, a fence with a torch-lit gate, a road out, a deeper forest"],
+      ["look", "Windows and fires glow at night; snow blows along the ground in storms; frost creeps across the screen when it's bitter"],
+      ["feel", "Slower phones drop resolution a step on their own to stay smooth"]
+    ] },
   { "id": "2026-12-07d", "v": "0.4.0", "date": "Dec 7", "name": "Hands on the camp",
     "lines": [
       ["new", "Tap a building: round action buttons pop up around it (Details, Upgrade, Workers, Move, Remove; the furnace's burn)"],
