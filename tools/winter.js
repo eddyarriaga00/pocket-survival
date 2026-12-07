@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* PocketSurvival: headless Winters on the real sim (js/sim.js), no browser.
-   node tools/winter.js [winters=20] [--lazy] [--story] [--verbose]
+   node tools/winter.js [winters=20] [--lazy] [--notap] [--story] [--verbose]
+   --notap never taps the resource bubbles (only the porters carry production in, at noon and 17:30).
    A simple auto-player builds the obvious camp and answers every event with its first option. Every Winter must end
    (thaw or everyone gone) and the save must round-trip. --lazy plays badly (no mine heat, no infirmary) to check the
    game can be lost. */
@@ -13,7 +14,7 @@ require(path.join(__dirname, '../js/sim.js'));
 const PSV = global.PSV, sim = PSV.sim, B = PSV.BUILD;
 
 const args = process.argv.slice(2);
-const N = +(args.find(a => /^\d+$/.test(a)) || 20), LAZY = args.includes('--lazy'), STORY = args.includes('--story'), VERBOSE = args.includes('--verbose');
+const N = +(args.find(a => /^\d+$/.test(a)) || 20), LAZY = args.includes("--lazy"), NOTAP = args.includes("--notap"), STORY = args.includes('--story'), VERBOSE = args.includes('--verbose');
 
 function tilesBy(fn) {
   const S = sim.S, out = [];
@@ -27,6 +28,7 @@ function warmTile() { return tilesBy().find(t => sim.tileWarm(t.c, t.r) && t.d >
 function play() {
   const S = sim.S;
   if (S.event) sim.choose(0);
+  if (!NOTAP) for (const b of S.buildings) sim.collect(b.id);   // a player who taps the bubbles
   const st = sim.stormNow();
   sim.setBurn(st ? (S.coal > 25 ? 3 : 2) : S.coal < 12 ? 1 : 2);
   if (!st && S.haulers <= 0 && sim.isWork() && S.lastHaulDay !== sim.day() && S.food > 4) sim.sendHaulers();

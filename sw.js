@@ -1,6 +1,6 @@
 /* PocketSurvival: service worker. Network first, cache as the fallback: online you always get the newest build,
    offline the last one you loaded still plays. (The same approach as PocketSoccer and PocketBasketball.) */
-const CACHE = 'pocketsurvival-v3';
+const CACHE = 'pocketsurvival-v4';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

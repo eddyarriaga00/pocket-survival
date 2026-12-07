@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const PSV = (typeof window !== 'undefined' ? window : globalThis).PSV = (typeof window !== 'undefined' ? window : globalThis).PSV || {};
-  PSV.VERSION = '0.3.0';
+  PSV.VERSION = '0.4.0';
   PSV.STAGE = 'prototype';
 
   // Fictional names only (the series keeps its own world).

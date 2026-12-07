@@ -17,6 +17,7 @@
   const BONUS = [0, 22, 30, 40], HUB_BONUS = 24, LEVEL_BONUS = 6, COMFY = -5; // heat adds degrees; below COMFY you get colder
   const GAIN = 0.0042, REC = 0.0035;                        // cold gained outside / lost inside the heat, per second
   const HAUL_TIME = 50;
+  const WORK_SHARE = 0.46, STORE = 0.4;                     // a full shift fills a building's store in 40% of a day
   const SAVE_KEY = 'pocketsurvival.save.v1';
 
   let S = null;
@@ -125,15 +126,20 @@
   }
   function canAfford(cost) { return !cost || Object.keys(cost).every(k => S[k] >= cost[k]); }
   function pay(cost) { for (const k in cost) S[k] -= cost[k]; }
-  function canBuild(type, c, r) {
+  // Why a building can't go on (c, r), or '' if it can. moving: the id of a building being moved (no cost).
+  function canBuild(type, c, r, moving) {
     const d = B[type];
     if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return 'Off the map';
-    if (buildingAt(c, r)) return 'Something is already there';
+    const there = buildingAt(c, r);
+    if (there && there.id !== moving) return 'Something is already there';
     if (d.seam && !seamAt(c, r)) return 'A mine must sit on a dark coal seam';
     if (!d.seam && seamAt(c, r)) return 'Keep the seams for mines';
-    if (!canAfford(d.cost)) return 'Not enough ' + Object.keys(d.cost).filter(k => S[k] < d.cost[k]).join(' and ');
+    if (!moving && !canAfford(d.cost)) return 'Not enough ' + Object.keys(d.cost).filter(k => S[k] < d.cost[k]).join(' and ');
     return '';
   }
+  // Production waits at the building until someone collects it (tap the bubble), or the porters carry it in at
+  // noon and at the end of the work day. A full store stops the work there.
+  function storeCap(b) { const d = B[b.type]; return d.makes ? Math.max(3, Math.round(d.rate * d.jobs * DAY * WORK_SHARE * STORE)) : 0; }
 
   function say(text, secs) { S.msg = text; S.msgT = secs || 3; emit('say', text); }
 
@@ -168,10 +174,35 @@
     }
     return false;
   }
+  function move(id, c, r) {
+    const b = building(id);
+    if (!b || b.type === 'furnace') return false;
+    const why = canBuild(b.type, c, r, id);
+    if (why) return say(why), false;
+    b.c = c; b.r = r;
+    for (const p of S.people) if (p._goal === id) p.wait = 0;
+    emit('move', b); say(`${B[b.type].name} moved${tileWarm(c, r) ? '' : ' — outside the heat'}.`);
+    checkGoals();
+    return true;
+  }
+  function collect(id) {
+    const b = building(id); if (!b || !b.store) return 0;
+    const n = Math.floor(b.store); if (n < 1) return 0;
+    const kind = B[b.type].makes;
+    S[kind] += n; b.store -= n;
+    emit('collect', { b, n, kind });
+    return n;
+  }
+  function carryIn() {
+    let any = 0;
+    for (const b of S.buildings) if (b.store > 0) { S[B[b.type].makes] += b.store; any += b.store; b.store = 0; }
+    if (any >= 1) emit('carried', any);
+  }
   function demolish(id) {
     const b = building(id);
     if (!b || b.type === 'furnace') return;
     for (const p of S.people) { if (p.home === id) p.home = null; if (p.job === id) p.job = null; }
+    if (b.store) S[B[b.type].makes] += b.store;
     S.buildings.splice(S.buildings.indexOf(b), 1);
     const back = {}; for (const k in (B[b.type].cost || {})) back[k] = Math.floor(B[b.type].cost[k] / 2);
     for (const k in back) S[k] += back[k];
@@ -364,9 +395,12 @@
           const cook = S.buildings.find(b => b.type === 'cookhouse' && b.workers.some(id => { const q = byId(id); return q && q.doing === 'work'; }));
           if (cook) { const q = byId(cook.workers[0]); rate *= q && q.trait === 'cook' ? 2 : 1.5; }
         }
-        S[B[job.type].makes] += rate * dt;
+        job.store = Math.min(storeCap(job), (job.store || 0) + rate * dt);
       }
     }
+
+    // Porters carry what wasn't collected: at noon and when work ends
+    if ((prevFrac < 0.5 && f >= 0.5) || (prevFrac < WORK_TO && f >= WORK_TO)) carryIn();
 
     // Dinner
     if (prevFrac < DINNER && f >= DINNER && S.lastDinnerDay !== d) {
@@ -464,7 +498,7 @@
     COLS, ROWS, DAY, DAYS, FC, FR, HUB_R, SAVE_KEY,
     get S() { return S; },
     newGame, load, save, peek, clearSave, step, tick,
-    build, canBuild, upgrade, demolish, setWorkers, setBurn, setSpeed, sendHaulers, choose, say,
+    build, canBuild, upgrade, demolish, move, collect, storeCap, WORK_SHARE, setWorkers, setBurn, setSpeed, sendHaulers, choose, say,
     buildingAt, seamAt, building, byId, status, tempNow, stormNow, nextStorm, day, dayFrac, nightness, isWork,
     heatSources, inHeat, heatAt, feltAt, tileWarm, beds, coalUse, canAfford, score, present,
     on(ev, f) { (listeners[ev] = listeners[ev] || []).push(f); },

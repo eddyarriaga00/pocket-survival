@@ -1,6 +1,7 @@
 /* PocketSurvival: the 3D camp. three.js r159 (window.THREE, loaded in index.html as the sister games do), an
    orthographic camera at an isometric angle, low-poly flat-shaded models built in code, one shadow-casting sun or
-   moon, and the furnace's firelight. Drag to pan, pinch (or wheel) to zoom, tap a tile.
+   moon, and the furnace's firelight. Drag to pan (it glides on), pinch (or wheel) to zoom about your fingers, tap a
+   tile; while placing, drag the ghost building itself to move it.
    Draws js/sim.js; tile (c, r) maps to world x = c + .5 - 5.5, z = r + .5 - 5.5. */
 (function () {
   'use strict';
@@ -30,6 +31,8 @@
   const OFF = new T.Vector3(Math.sin(YAW) * Math.cos(PITCH) * 20, Math.sin(PITCH) * 20, Math.cos(YAW) * Math.cos(PITCH) * 20);
   const target = new T.Vector3(0, 0, 0.3);
   let zoom = 1.75;
+  const glide = { to: null, zoom: null };                      // where the camera is easing to (tap a building, Go)
+  const vel = { x: 0, y: 0 };                                  // pan momentum in screen px/s
   function placeCam() { cam.position.copy(target).add(OFF); cam.lookAt(target); cam.zoom = zoom; cam.updateProjectionMatrix(); }
   function resize() {
     const w = cv.clientWidth, h = cv.clientHeight;
@@ -252,6 +255,20 @@
   };
 
   const views = new Map();     // building id → { g, type, born, warmK }
+  let ghost = null, ghostView = null;                           // { type, c, r, ok, id } while placing or moving
+  const plateGeo = new T.PlaneGeometry(0.96, 0.96); plateGeo.rotateX(-Math.PI / 2);
+  const plate = new T.Mesh(plateGeo, new T.MeshBasicMaterial({ color: '#5dff8a', transparent: true, opacity: 0.55, depthWrite: false, depthTest: false }));
+  plate.renderOrder = 5; plate.visible = false; scene.add(plate);
+  function setGhost(gh) {
+    if (ghostView && (!gh || !ghost || gh.type !== ghost.type)) { scene.remove(ghostView); ghostView = null; }
+    ghost = gh;
+    if (!gh) { plate.visible = false; return; }
+    if (!ghostView) {
+      ghostView = MAKE[gh.type]();
+      ghostView.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.transparent = true; m.material.opacity = 0.82; m.castShadow = false; } });
+      scene.add(ghostView);
+    }
+  }
   const tmpCol = new T.Color();
   function syncBuildings(dt) {
     const seen = new Set();
@@ -264,6 +281,8 @@
         scene.add(g); v = { g, type: b.type, born: b.type === 'furnace' ? 1 : 0, warmK: 1 }; views.set(b.id, v);
         if (v.born < 1) g.scale.setScalar(0.01);
       }
+      v.g.visible = !(ghost && ghost.id === b.id);
+      v.g.position.set(wx(b.c + 0.5), 0, wz(b.r + 0.5));
       if (v.born < 1) { v.born = Math.min(1, v.born + dt * 2.5); const k = v.born; v.g.scale.setScalar(Math.max(0.01, k) * (1 + Math.sin(k * Math.PI) * 0.18)); }
       const u = v.g.userData;
       if (u.tint) {
@@ -363,42 +382,85 @@
   const flakeMat = new T.PointsMaterial({ color: '#ffffff', size: 3, sizeAttenuation: false, map: puffTex, transparent: true, depthWrite: false, opacity: 0.9 });
   const snow = new T.Points(flakeGeo, flakeMat); snow.frustumCulled = false; scene.add(snow);
 
-  /* ---------- input: pan, pinch, tap ---------- */
-  const ray = new T.Raycaster(), ndc = new T.Vector2(), floor = new T.Plane(new T.Vector3(0, 1, 0), 0), hit = new T.Vector3();
-  const ptrs = new Map(); let moved = 0, pinch0 = 0, zoom0 = zoom;
+  /* ---------- input: pan with momentum, pinch about the fingers, tap, drag the ghost ---------- */
+  const ray = new T.Raycaster(), ndc = new T.Vector2(), floor = new T.Plane(new T.Vector3(0, 1, 0), 0), hit = new T.Vector3(), hit2 = new T.Vector3();
+  const ptrs = new Map(); let moved = 0, pinch0 = 0, zoom0 = zoom, dragGhost = false, lastMove = 0; const grab = { c: 0, r: 0 };
   const camRight = new T.Vector3(), camFwd = new T.Vector3();
+  const ZMIN = 0.8, ZMAX = 2.8, BOUND = 5.6;
+  function floorAt(x, y, out) {
+    const b = cv.getBoundingClientRect();
+    ndc.set(((x - b.left) / b.width) * 2 - 1, -((y - b.top) / b.height) * 2 + 1);
+    ray.setFromCamera(ndc, cam);
+    return ray.ray.intersectPlane(floor, out);
+  }
+  function clampTarget() { target.x = Math.max(-BOUND, Math.min(BOUND, target.x)); target.z = Math.max(-BOUND, Math.min(BOUND, target.z)); }
   function pan(dx, dy) {
     const wpp = (cam.right - cam.left) / zoom / cv.clientWidth;
     camRight.setFromMatrixColumn(cam.matrixWorld, 0); camRight.y = 0; camRight.normalize();
     camFwd.setFromMatrixColumn(cam.matrixWorld, 1); camFwd.y = 0; camFwd.normalize();
     target.addScaledVector(camRight, -dx * wpp).addScaledVector(camFwd, dy * wpp / Math.sin(PITCH));
-    target.x = Math.max(-5, Math.min(5, target.x)); target.z = Math.max(-5, Math.min(5, target.z));
-    placeCam();
+    clampTarget(); placeCam();
   }
+  // Zoom so the ground point under (x, y) stays under it.
+  function zoomAbout(z, x, y) {
+    z = Math.max(ZMIN, Math.min(ZMAX, z));
+    const a = floorAt(x, y, hit) ? hit.clone() : null;
+    zoom = z; placeCam();
+    if (a && floorAt(x, y, hit2)) { target.x += a.x - hit2.x; target.z += a.z - hit2.z; clampTarget(); placeCam(); }
+  }
+  const tileUnder = (x, y) => floorAt(x, y, hit) ? { c: Math.floor(hit.x + HALF), r: Math.floor(hit.z + HALF) } : null;
   cv.addEventListener('pointerdown', e => {
     try { cv.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (ptrs.size === 1) moved = 0;
-    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = zoom; moved = 99; }
+    glide.to = glide.zoom = null; vel.x = vel.y = 0;
+    if (ptrs.size === 1) {
+      moved = 0; dragGhost = false;
+      if (ghost) { const t = tileUnder(e.clientX, e.clientY); if (t && Math.abs(t.c - ghost.c) <= 1 && Math.abs(t.r - ghost.r) <= 1 && Math.hypot(hit.x - wx(ghost.c + 0.5), hit.z - wz(ghost.r + 0.5)) < 0.95) { dragGhost = true; grab.c = ghost.c - t.c; grab.r = ghost.r - t.r; } }
+    }
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = zoom; moved = 99; dragGhost = false; }
   });
   cv.addEventListener('pointermove', e => {
     const p = ptrs.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
-    if (ptrs.size === 1) { moved += Math.abs(dx) + Math.abs(dy); if (moved > 8) pan(dx, dy); }
-    else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); zoom = Math.max(0.8, Math.min(2.6, zoom0 * d / Math.max(1, pinch0))); placeCam(); }
+    if (ptrs.size === 1) {
+      moved += Math.abs(dx) + Math.abs(dy);
+      if (dragGhost) { const t = tileUnder(e.clientX, e.clientY); if (t) PSV.ui.ghostTo(t.c + grab.c, t.r + grab.r); return; }
+      if (moved > 8) {
+        pan(dx, dy);
+        const now = performance.now(), dtm = Math.max(8, now - (lastMove || now - 16)) / 1000; lastMove = now;
+        vel.x = vel.x * 0.4 + (dx / dtm) * 0.6; vel.y = vel.y * 0.4 + (dy / dtm) * 0.6;
+      }
+    } else if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+      zoomAbout(zoom0 * d / Math.max(1, pinch0), (a.x + b.x) / 2, (a.y + b.y) / 2);
+    }
   });
   const up = e => {
     if (!ptrs.has(e.pointerId)) return;
     ptrs.delete(e.pointerId);
-    if (ptrs.size === 0 && moved <= 8 && e.type === 'pointerup') {
-      const b = cv.getBoundingClientRect();
-      ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
-      ray.setFromCamera(ndc, cam);
-      if (ray.ray.intersectPlane(floor, hit)) PSV.ui.tileTap(Math.floor(hit.x + HALF), Math.floor(hit.z + HALF));
-    }
+    if (ptrs.size) return;
+    if (performance.now() - lastMove > 90 || dragGhost) vel.x = vel.y = 0;    // let go after stopping: no fling
+    lastMove = 0;
+    if (dragGhost) { dragGhost = false; return; }
+    if (moved <= 8 && e.type === 'pointerup') { vel.x = vel.y = 0; const t = tileUnder(e.clientX, e.clientY); if (t) PSV.ui.tileTap(t.c, t.r); }
   };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  cv.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(0.8, Math.min(2.6, zoom * (e.deltaY < 0 ? 1.1 : 0.9))); placeCam(); }, { passive: false });
+  cv.addEventListener('wheel', e => { e.preventDefault(); glide.to = glide.zoom = null; zoomAbout(zoom * (e.deltaY < 0 ? 1.1 : 0.9), e.clientX, e.clientY); }, { passive: false });
+
+  // Ease the camera to a tile (and optionally a zoom): tapping a building, the quest's Go, a new ghost.
+  function focus(c, r, z) { glide.to = new T.Vector3(wx(c + 0.5), 0, wz(r + 0.5) + 0.35); glide.zoom = z ? Math.max(zoom, z) : null; vel.x = vel.y = 0; }
+  function moveCam(dt) {
+    if (glide.to) {
+      const k = Math.min(1, dt * 6);
+      target.x = lerp(target.x, glide.to.x, k); target.z = lerp(target.z, glide.to.z, k);
+      if (glide.zoom) zoom = lerp(zoom, glide.zoom, k);
+      clampTarget(); placeCam();
+      if (Math.hypot(target.x - glide.to.x, target.z - glide.to.z) < 0.01 && (!glide.zoom || Math.abs(zoom - glide.zoom) < 0.01)) glide.to = glide.zoom = null;
+    } else if (!ptrs.size && (Math.abs(vel.x) > 4 || Math.abs(vel.y) > 4)) {
+      pan(vel.x * dt, vel.y * dt);
+      const f = Math.pow(0.04, dt); vel.x *= f; vel.y *= f;     // about 0.6 s of glide
+    }
+  }
 
   /* ---------- per frame ---------- */
   const tmpC = new T.Color();
@@ -407,8 +469,16 @@
     const st = S(); if (!st) return;
     clock += dt;
     const t = clock, night = sim.nightness(), storm = sim.stormNow(), lit = st.coal > 0;
+    moveCam(dt);
     buildSeams();
     syncBuildings(dt);
+    if (ghost && ghostView) {
+      const gx = wx(ghost.c + 0.5), gz = wz(ghost.r + 0.5);
+      ghostView.position.x = lerp(ghostView.position.x, gx, Math.min(1, dt * 18)); ghostView.position.z = lerp(ghostView.position.z, gz, Math.min(1, dt * 18));
+      ghostView.position.y = 0.08 + Math.abs(Math.sin(t * 3)) * 0.06;
+      plate.visible = true; plate.position.set(gx, 0.05, gz);
+      plate.material.color.set(ghost.ok ? (ghost.cold ? '#7fc4ff' : '#5dff8a') : '#ff5a6b'); plate.material.opacity = 0.45 + Math.sin(t * 5) * 0.12;
+    }
 
     // Sky, fog and light
     tmpC.copy(skyDay).lerp(skyNight, night * 0.88);
@@ -474,11 +544,11 @@
     // Placement tiles: green where it can go and it is warm enough to live, blue where it can go but it is cold
     for (const m of tiles) {
       if (!placing) { m.visible = false; continue; }
-      const { c, r } = m.userData, why = sim.canBuild(placing, c, r);
-      m.visible = !why;
+      const { c, r } = m.userData, why = sim.canBuild(placing, c, r, ghost && ghost.id);
+      m.visible = !why && !(ghost && ghost.c === c && ghost.r === r);
       if (m.visible) m.material = BD[placing].seam ? seamMat : sim.feltAt(c + 0.5, r + 0.5) >= -5 ? okMat : coldMat;
     }
-    okMat.opacity = 0.38 + Math.sin(t * 4) * 0.14; seamMat.opacity = 0.42 + Math.sin(t * 5) * 0.18; coldMat.opacity = 0.3 + Math.sin(t * 4) * 0.1;
+    okMat.opacity = 0.2 + Math.sin(t * 4) * 0.06; seamMat.opacity = 0.32 + Math.sin(t * 5) * 0.12; coldMat.opacity = 0.16 + Math.sin(t * 4) * 0.05;
     if (selected) { sel.visible = true; sel.position.set(wx(selected.c + 0.5), 0.04, wz(selected.r + 0.5)); sel.scale.setScalar(1 + Math.sin(t * 5) * 0.05); } else sel.visible = false;
 
     // Smoke: furnace chimney, cookhouse pot, hubs, warm cabins
@@ -526,8 +596,12 @@
   PSV.view = {
     kind: '3d', draw, renderer, scene, cam,
     setPlacing(type) { placing = type; },
+    setGhost, focus,
     select(tile) { selected = tile; },
-    project(c, r) { const v = new T.Vector3(wx(c + 0.5), 0, wz(r + 0.5)).project(cam); const b = cv.getBoundingClientRect(); return { x: b.left + (v.x + 1) / 2 * b.width, y: b.top + (1 - v.y) / 2 * b.height }; },
-    reset() { views.forEach(v => scene.remove(v.g)); views.clear(); pviews.forEach(v => scene.remove(v.g)); pviews.clear(); seamKey = ''; },
+    project(c, r) { return this.at(c + 0.5, r + 0.5, 0); },
+    // Screen position of a sim point (x, y in tile units) at height h: for the bubbles, the action ring, the ✓.
+    at(x, y, h) { const v = new T.Vector3(wx(x), h || 0, wz(y)).project(cam); const b = cv.getBoundingClientRect(); return { x: b.left + (v.x + 1) / 2 * b.width, y: b.top + (1 - v.y) / 2 * b.height }; },
+    get zoom() { return zoom; },
+    reset() { setGhost(null); views.forEach(v => scene.remove(v.g)); views.clear(); pviews.forEach(v => scene.remove(v.g)); pviews.clear(); seamKey = ''; },
   };
 })();

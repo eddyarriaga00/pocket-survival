@@ -55,6 +55,9 @@
     goal: () => { tone(523, 0.12, 'triangle', 0.18); setTimeout(() => tone(784, 0.2, 'triangle', 0.18), 110); },
     event: () => tone(392, 0.25, 'triangle', 0.15),
     haul: () => tone(440, 0.15, 'triangle', 0.14, 660),
+    collect: () => { tone(880, 0.07, 'triangle', 0.13); setTimeout(() => tone(1320, 0.1, 'triangle', 0.11), 60); },
+    tick: () => tone(1200, 0.025, 'square', 0.04),
+    no: () => tone(200, 0.15, 'square', 0.1, 150),
   };
 
   let crackT = 0;

@@ -10,7 +10,8 @@
   const settings = (() => { try { return JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) { return {}; } })();
   const saveSettings = () => { try { const s = JSON.parse(localStorage.getItem(SET_KEY)) || {}; Object.assign(s, settings); localStorage.setItem(SET_KEY, JSON.stringify(s)); } catch (e) { /* */ } };
 
-  let onTitle = true, placing = null, sheet = null, modalOpen = false;
+  let onTitle = true, placing = null, ghost = null, ring = null, sheet = null, modalOpen = false;
+  const ICON = { coal: '🪨', wood: '🪵', food: '🍖' };
   const blocked = () => onTitle || modalOpen || !!placing || (sheet && sheet.kind === 'build');
 
   function vibrate(p) { if (settings.haptics === false) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* iPhones refuse it */ } }
@@ -25,7 +26,7 @@
   const deg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(Math.round(n)) + '°';
   const signed = n => (n >= 0 ? '+' : '−') + Math.abs(Math.round(n));
   const costHtml = cost => Object.keys(cost || {}).map(k => `<span class="${sim.S[k] < cost[k] ? 'short' : ''}">${k === 'wood' ? '🪵' : '🪨'} ${cost[k]}</span>`).join('') || '<span>free</span>';
-  const WORK_SHARE = 0.46;
+  const WORK_SHARE = sim.WORK_SHARE;
 
   function perDay() {
     const S = sim.S, out = { coal: -sim.coalUse() * sim.DAY, wood: 0, food: -S.people.length };
@@ -70,9 +71,11 @@
       fc.className = 'pill'; fc.textContent = `⚠️ ${ns.whiteout ? 'The Whiteout' : 'Storm'} in ${h}h · ${deg(ns.temp)} · stock coal`;
     } else fc.className = 'pill hidden';
 
-    // Goal
-    const g = PSV.GOALS[S.goal], gl = $('goal');
-    if (g && !onTitle) { gl.className = 'goal'; gl.innerHTML = `<b>Goal</b>${esc(g.text)}`; } else gl.className = 'goal hidden';
+    // Quest card
+    const g = PSV.GOALS[S.goal], q = $('quest');
+    q.classList.toggle('hidden', !g || onTitle || !!placing || !!sheet);
+    if (g && $('qText').textContent !== g.text) { $('qText').textContent = g.text; q.classList.remove('new'); void q.offsetWidth; q.classList.add('new'); }
+    $('qGo').classList.toggle('hidden', g && g.id === 'whiteout' && sim.day() < 28);
 
     // Burn and buttons
     document.querySelectorAll('[data-burn]').forEach(x => x.classList.toggle('on', +x.dataset.burn === S.burn));
@@ -89,16 +92,17 @@
   /* ---------- sheets ---------- */
   function openSheet(kind, data) {
     sheet = { kind, data };
+    closeRing(true);
     $('sheet').classList.remove('hidden');
     renderSheet();
     if (kind === 'building') PSV.view.select({ c: data.c, r: data.r }); else PSV.view.select(null);
   }
-  function closeSheet() { sheet = null; $('sheet').classList.add('hidden'); PSV.view && PSV.view.select(null); }
+  function closeSheet() { sheet = null; $('sheet').classList.add('hidden'); PSV.view && !ring && PSV.view.select(null); }
   function renderSheet() {
     if (!sheet) return;
     const S = sim.S, body = $('sheetBody');
     if (sheet.kind === 'build') {
-      body.innerHTML = `<h2>Build <button class="x" data-act="close">✕</button></h2><p class="sub">Pick a building, then tap a green tile. Mines go on dark coal seams. Build inside the heat where you can.</p>
+      body.innerHTML = `<h2>Build <button class="x" data-act="close">✕</button></h2><p class="sub">Pick one: it appears in the camp. Drag it where you want it, then tap ✓. Green is warm, blue is cold; mines go on dark coal seams.</p>
         <div class="blist">${PSV.BUILD_ORDER.map(t => { const d = B[t], ok = sim.canAfford(d.cost); return `<button class="bcard" data-build="${t}" ${ok ? '' : 'disabled'}>
         <span class="t"><span>${d.icon}</span>${esc(d.name)}</span><p>${esc(d.desc)}</p><span class="cost">${costHtml(d.cost)}</span></button>`; }).join('')}</div>`;
       return;
@@ -124,6 +128,7 @@
       if (d.insul) html += `<p class="sub">Walls keep out ${Math.round((1 - d.insul) * 100)}% of the cold at night.</p>`;
       html += `<div class="people">${who.map(personRow).join('') || '<p class="sub">Empty.</p>'}</div>`;
     } else if (d.jobs) {
+      if (d.makes) html += `<div class="stat"><small>Waiting to collect</small><b>${Math.floor(b.store || 0)}/${sim.storeCap(b)}</b></div>`;
       const made = d.makes ? `${(d.rate * b.workers.length * sim.DAY * WORK_SHARE).toFixed(0)} ${d.makes}/day` : b.type === 'cookhouse' ? (b.workers.length ? 'Hunts go 50% further' : 'Needs a cook') : '';
       html += `<div class="stat"><small>Making</small><b>${made || '—'}</b></div></div>`;
     } else html += `<div class="stat"><small>Coal a day</small><b>${b.type === 'hub' ? 6 : 0}</b></div></div>`;
@@ -158,37 +163,209 @@
     renderSheet();
   });
 
-  /* ---------- placing ---------- */
-  function startPlacing(type) {
-    if (!sim.canAfford(B[type].cost)) return toast(`Not enough for a ${B[type].name.toLowerCase()}.`);
-    closeSheet();
-    placing = type; PSV.view.setPlacing(type);
-    $('placeT').textContent = B[type].seam ? `${B[type].icon} ${B[type].name}: tap a lit coal seam` : `${B[type].icon} ${B[type].name}: green is warm, blue is cold`;
-    $('placeBar').classList.remove('hidden'); $('bar').classList.add('hidden');
+  /* ---------- placing: a ghost building you drag, then ✓ ---------- */
+  function shortOf(cost) { return Object.keys(cost || {}).filter(k => sim.S[k] < cost[k]).map(k => `${Math.ceil(cost[k] - sim.S[k])} more ${k}`).join(' and '); }
+  function needMore(cost, what) {
+    toast(`Need ${shortOf(cost)} for ${what}. Tap the bubbles over your buildings, or send the haulers.`, 4);
+    if (!$('haulBtn').disabled && !sheet) point($('haulBtn'), 3);
   }
-  function stopPlacing() { placing = null; PSV.view.setPlacing(null); $('placeBar').classList.add('hidden'); $('bar').classList.remove('hidden'); }
+  // Where a new building starts: a free tile, warm if possible, close to the furnace (a hub: close to a cold mine).
+  function bestSpot(type) {
+    const S = sim.S, mines = S.buildings.filter(b => b.type === 'coalmine' && !sim.tileWarm(b.c, b.r));
+    let best = null, bs = 1e9;
+    for (let c = 0; c < sim.COLS; c++) for (let r = 0; r < sim.ROWS; r++) {
+      if (sim.canBuild(type, c, r)) continue;
+      const d = Math.hypot(c - sim.FC, r - sim.FR), cold = sim.feltAt(c + 0.5, r + 0.5) < -5;
+      // Not right against the furnace, and not hidden behind it (the camera looks from the +c, +r side).
+      let sc = d + (cold ? 12 : 0) + (d < 1.5 ? 3 : 0) + (c + r < sim.FC + sim.FR && d < 2.5 ? 0.6 : 0);
+      if (type === 'hub' && mines.length) sc = Math.min(...mines.map(m => Math.hypot(m.c - c, m.r - r))) + (d < 2 ? 4 : 0);
+      if (sc < bs) { bs = sc; best = { c, r }; }
+    }
+    return best;
+  }
+  function startPlacing(type, moveId) {
+    if (!moveId && !sim.canAfford(B[type].cost)) return needMore(B[type].cost, `a ${B[type].name.toLowerCase()}`);
+    const spot = moveId ? sim.building(moveId) : bestSpot(type);
+    if (!spot) return toast(B[type].seam ? 'Every coal seam is taken.' : 'No room left in the camp.');
+    closeSheet(); closeRing();
+    placing = type; ghost = { type, c: spot.c, r: spot.r, id: moveId || null };
+    PSV.view.setPlacing(type); checkGhost();
+    PSV.view.focus(ghost.c, ghost.r, 1.6);
+    $('placeBar').classList.remove('hidden'); $('bar').classList.add('hidden'); $('ghostBtns').classList.remove('hidden');
+    $('placeOk').textContent = moveId ? '✓ Move' : '✓ Build';
+    hud();
+  }
+  function checkGhost() {
+    const d = B[ghost.type], why = sim.canBuild(ghost.type, ghost.c, ghost.r, ghost.id), felt = sim.feltAt(ghost.c + 0.5, ghost.r + 0.5);
+    ghost.ok = !why; ghost.cold = !d.seam && felt < -5;
+    PSV.view.setGhost(ghost);
+    $('placeT').textContent = why ? `✋ ${why}` : `${d.icon} ${d.name} · here it feels ${deg(felt)}${ghost.cold ? ', cold' : ''}. Drag to move it.`;
+    $('gYes').classList.toggle('off', !ghost.ok); $('placeOk').classList.toggle('off', !ghost.ok);
+  }
+  function ghostTo(c, r) {
+    if (!ghost) return;
+    c = Math.max(0, Math.min(sim.COLS - 1, c)); r = Math.max(0, Math.min(sim.ROWS - 1, r));
+    if (c === ghost.c && r === ghost.r) return;
+    ghost.c = c; ghost.r = r; checkGhost(); vibrate(4); audio.cue('tick');
+  }
+  function confirmPlace() {
+    if (!ghost) return;
+    if (!ghost.ok) { audio.cue('no'); vibrate([10, 40, 10]); return toast(sim.canBuild(ghost.type, ghost.c, ghost.r, ghost.id)); }
+    const done = ghost.id ? sim.move(ghost.id, ghost.c, ghost.r) : sim.build(ghost.type, ghost.c, ghost.r);
+    if (done) { audio.cue('build'); vibrate(15); stopPlacing(); }
+  }
+  function stopPlacing() {
+    placing = null; ghost = null; PSV.view.setGhost(null); PSV.view.setPlacing(null);
+    $('placeBar').classList.add('hidden'); $('bar').classList.remove('hidden'); $('ghostBtns').classList.add('hidden');
+    hud();
+  }
   $('placeCancel').addEventListener('click', () => { audio.cue('tap'); stopPlacing(); });
+  $('gNo').addEventListener('click', () => { audio.cue('tap'); stopPlacing(); });
+  $('placeOk').addEventListener('click', confirmPlace);
+  $('gYes').addEventListener('click', confirmPlace);
+
+  /* ---------- the action ring: tap a building, round buttons around it ---------- */
+  function openRing(b) {
+    ring = { id: b.id, sure: false, key: '' };
+    PSV.view.select({ c: b.c, r: b.r }); PSV.view.focus(b.c, b.r);
+    $('ring').classList.remove('hidden'); renderRing(true);
+    audio.cue('tap'); vibrate(6);
+  }
+  function closeRing(keepSel) { ring = null; $('ring').classList.add('hidden'); $('ringBtns').innerHTML = ''; if (!keepSel && PSV.view) PSV.view.select(null); }
+  function ringActs(b) {
+    const S = sim.S, d = B[b.type], acts = [{ act: 'info', icon: '📋', label: 'Details' }];
+    if (b.type === 'furnace') {
+      const c = PSV.FURNACE_UP[S.level + 1];
+      if (c) acts.push({ act: 'upgrade', icon: '⬆️', label: 'Upgrade', cost: c, hot: sim.canAfford(c) });
+      acts.push({ act: 'burn', icon: ['', '🕯️', '🔥', '💥'][S.burn], label: 'Burn: ' + ['', 'Low', 'Steady', 'Over'][S.burn] });
+    }
+    if (b.type === 'tent') acts.push({ act: 'upgrade', icon: '⬆️', label: 'Cabin', cost: B.cabin.cost, hot: sim.canAfford(B.cabin.cost) });
+    if (d.jobs) acts.push({ act: 'info', icon: '👷', label: `Workers ${b.workers.length}/${d.jobs}` });
+    if (d.makes && b.store >= 1) acts.push({ act: 'collect', icon: ICON[d.makes], label: `Collect +${Math.floor(b.store)}`, hot: true });
+    if (b.type !== 'furnace') {
+      acts.push({ act: 'move', icon: '✋', label: 'Move' });
+      acts.push({ act: 'remove', icon: '🗑️', label: ring.sure ? 'Sure?' : 'Remove', warn: ring.sure });
+    }
+    return acts;
+  }
+  function renderRing(force) {
+    const b = ring && sim.building(ring.id); if (!b) return closeRing();
+    const d = B[b.type], acts = ringActs(b);
+    const name = `${d.icon} ${esc(d.name)}<small>${b.type === 'furnace' ? 'Lv ' + sim.S.level : d.jobs ? `👷 ${b.workers.length}/${d.jobs}` : d.beds ? `🛏️ ${d.beds}` : ''}</small>`;
+    const n = acts.length, span = Math.min(150, 40 * (n - 1)), R = 80;
+    const html = acts.map((a, i) => {
+      const ang = (90 + (n > 1 ? -span / 2 + span * i / (n - 1) : 0)) * Math.PI / 180;
+      const cost = a.cost ? `<em class="${sim.canAfford(a.cost) ? '' : 'short'}">${Object.keys(a.cost).map(k => `${a.cost[k]} ${ICON[k]}`).join(' ')}</em>` : '';
+      return `<button class="rb ${a.hot ? 'hot' : ''} ${a.cost && !sim.canAfford(a.cost) ? 'off' : ''} ${a.warn ? 'warn' : ''}" data-act="${a.act}" style="left:${(Math.cos(ang) * R).toFixed(1)}px;top:${(Math.sin(ang) * R * 0.92).toFixed(1)}px;animation-delay:${i * 30}ms">${a.icon}<small>${esc(a.label)}${cost}</small></button>`;
+    }).join('');
+    if (force || html.replace(/animation-delay:\d+ms/g, '') !== ring.key) {
+      ring.key = html.replace(/animation-delay:\d+ms/g, '');
+      $('ringBtns').innerHTML = force ? html : html.replace(/animation-delay:\d+ms/g, 'animation:none');
+    }
+    $('ringName').innerHTML = name;
+  }
+  $('ringBtns').addEventListener('click', e => {
+    const el = e.target.closest('[data-act]'); if (!el || !ring) return;
+    const b = sim.building(ring.id); if (!b) return closeRing();
+    const act = el.dataset.act;
+    audio.cue('tap'); vibrate(6);
+    if (act === 'info') return openSheet('building', { id: b.id, c: b.c, r: b.r });
+    if (act === 'upgrade') {
+      const cost = b.type === 'furnace' ? PSV.FURNACE_UP[sim.S.level + 1] : B.cabin.cost;
+      if (!sim.canAfford(cost)) return needMore(cost, b.type === 'furnace' ? 'the upgrade' : 'a cabin');
+      if (sim.upgrade(b.id)) { audio.cue('build'); vibrate(15); }
+    }
+    if (act === 'burn') sim.setBurn(sim.S.burn >= 3 ? 1 : sim.S.burn + 1);
+    if (act === 'collect') collectFrom(b.id);
+    if (act === 'move') return startPlacing(b.type, b.id);
+    if (act === 'remove') { if (ring.sure) { sim.demolish(b.id); return closeRing(); } ring.sure = true; }
+    renderRing();
+  });
+
+  /* ---------- resource bubbles: production waits at the building until you tap it ---------- */
+  const bubs = new Map();
+  function collectFrom(id) {
+    const b = sim.building(id); if (!b) return;
+    const kind = B[b.type].makes, from = PSV.view.at(b.c + 0.5, b.r + 0.5, 1.1);
+    const n = sim.collect(id); if (!n) return;
+    audio.cue('collect'); vibrate(6);
+    const chip = $('c' + kind[0].toUpperCase() + kind.slice(1)), to = chip.getBoundingClientRect();
+    const plus = document.createElement('div'); plus.className = 'plus'; plus.textContent = `+${n}`;
+    plus.style.transform = `translate(${from.x - 12}px,${from.y - 40}px)`; document.body.appendChild(plus);
+    for (let i = 0; i < Math.min(5, n); i++) {
+      const f = document.createElement('div'); f.className = 'fly'; f.textContent = ICON[kind];
+      f.style.transform = `translate(${from.x - 10 + (i - 2) * 8}px,${from.y - 20}px)`; document.body.appendChild(f);
+      setTimeout(() => { f.style.transform = `translate(${to.left + 8}px,${to.top + 6}px) scale(.7)`; f.style.opacity = '.4'; }, 20 + i * 55);
+      setTimeout(() => { f.remove(); chip.classList.remove('pop'); void chip.offsetWidth; chip.classList.add('pop'); }, 640 + i * 55);
+    }
+    setTimeout(() => plus.remove(), 950);
+    hud();
+  }
+  $('bubbles').addEventListener('click', e => { const el = e.target.closest('.bub'); if (el) collectFrom(+el.dataset.id); });
+  function drawFloat() {
+    const S = sim.S, view = PSV.view, seen = new Set(), show = !onTitle && !modalOpen && !placing;
+    if (show) for (const b of S.buildings) {
+      if (!(b.store >= 1) || (ring && ring.id === b.id)) continue;
+      seen.add(b.id);
+      let el = bubs.get(b.id);
+      if (!el) { el = document.createElement('button'); el.className = 'bub'; el.dataset.id = b.id; $('bubbles').appendChild(el); bubs.set(b.id, el); }
+      const n = Math.floor(b.store), full = b.store >= sim.storeCap(b) - 0.01, key = n + (full ? 'f' : '');
+      if (el._k !== key) { el._k = key; el.innerHTML = `<span class="bi"><i>${ICON[B[b.type].makes]}</i>${n}</span>`; el.classList.toggle('full', full); el.setAttribute('aria-label', `Collect ${n} ${B[b.type].makes}`); }
+      const p = view.at(b.c + 0.5, b.r + 0.5, 1.15);
+      el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-100%)`;
+    }
+    for (const [id, el] of bubs) if (!seen.has(id)) { el.remove(); bubs.delete(id); }
+    if (ring) {
+      const b = sim.building(ring.id);
+      if (!b || modalOpen || onTitle) closeRing();
+      else {
+        const p = view.at(b.c + 0.5, b.r + 0.5, 0.2), top = view.at(b.c + 0.5, b.r + 0.5, 1.1);
+        $('ring').style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
+        $('ringName').style.top = (top.y - p.y - 6).toFixed(1) + 'px';
+      }
+    }
+    if (ghost) { const p = view.at(ghost.c + 0.5, ghost.r + 0.5, 0); $('ghostBtns').style.transform = `translate(${(p.x - 85).toFixed(1)}px,${(p.y + 26).toFixed(1)}px)`; }
+  }
+
+  /* ---------- the quest card and the guiding hand ---------- */
+  const GOAL_BUILD = { mine: 'coalmine', hunt: 'hunters', beds: 'tent', cook: 'cookhouse', hub: 'hub', infirmary: 'infirmary' };
+  let hand = null;
+  function point(el, secs) { hand = el ? { el, t: secs || 3 } : null; }
+  function drawHand(dt) {
+    const h = $('hand');
+    if (!hand || (hand.t -= dt) <= 0 || !hand.el.isConnected || modalOpen) { hand = null; return h.classList.add('hidden'); }
+    const r = hand.el.getBoundingClientRect();
+    if (!r.width) return h.classList.add('hidden');
+    h.classList.remove('hidden');
+    h.style.transform = `translate(${(r.left + r.width / 2 - 12).toFixed(1)}px,${(r.top + r.height * 0.55).toFixed(1)}px)`;
+  }
+  $('qGo').addEventListener('click', () => {
+    const S = sim.S, g = PSV.GOALS[S.goal]; if (!g) return;
+    audio.cue('tap');
+    const type = GOAL_BUILD[g.id];
+    if (type) { startPlacing(type); if (placing) point($('gYes'), 4); return; }
+    const f = S.buildings[0];
+    openRing(f);
+    if (g.id === 'furnace2') setTimeout(() => point(document.querySelector('#ringBtns [data-act="upgrade"]'), 4), 60);
+    else toast('Stock coal, warm everyone, burn Over when it hits. Hold on until day 31.', 4);
+  });
 
   function tileTap(c, r) {
     if (onTitle || modalOpen || !sim.S) return;
-    if (placing) {
-      const b = sim.build(placing, c, r);
-      if (b) { audio.cue('build'); vibrate(15); stopPlacing(); }
-      return;
-    }
+    if (placing) return ghostTo(c, r);
     const b = sim.buildingAt(c, r);
-    if (b) { audio.cue('tap'); return openSheet('building', { id: b.id, c, r }); }
-    if (sim.seamAt(c, r)) { toast('A coal seam. Build a coal mine here.'); return closeSheet(); }
+    if (b) { if (sheet) closeSheet(); return ring && ring.id === b.id ? closeRing() : openRing(b); }
+    if (ring || sheet) { closeRing(); return closeSheet(); }
+    if (sim.seamAt(c, r)) return toast('A coal seam. Build a coal mine here.');
     if (c >= 0 && r >= 0 && c < sim.COLS && r < sim.ROWS) {
       const felt = sim.feltAt(c + 0.5, r + 0.5);
       toast(`Snow. Here it feels ${deg(felt)}${felt < -5 ? ' — too cold to live in a tent' : ''}.`, 2.2);
     }
-    closeSheet();
   }
 
   /* ---------- buttons ---------- */
   document.querySelectorAll('[data-burn]').forEach(b => b.addEventListener('click', () => { sim.setBurn(+b.dataset.burn); audio.cue('tap'); vibrate(8); hud(); }));
-  $('buildBtn').addEventListener('click', () => { audio.cue('tap'); sheet && sheet.kind === 'build' ? closeSheet() : openSheet('build'); });
+  $('buildBtn').addEventListener('click', () => { audio.cue('tap'); closeRing(); sheet && sheet.kind === 'build' ? closeSheet() : openSheet('build'); });
   $('haulBtn').addEventListener('click', () => { if (sim.sendHaulers()) { audio.cue('haul'); vibrate(15); } hud(); });
   $('speedBtn').addEventListener('click', () => { const S = sim.S; sim.setSpeed(S.speed >= 3 ? 1 : S.speed + 1); audio.cue('tap'); hud(); });
   $('cPeople').addEventListener('click', () => { audio.cue('tap'); openSheet('people'); });
@@ -219,7 +396,7 @@
   }
   function showEvent(ev) {
     audio.cue('event'); vibrate([10, 30, 10]);
-    closeSheet(); if (placing) stopPlacing();
+    closeSheet(); closeRing(); if (placing) stopPlacing();
     modal(`<span class="k">Day ${sim.day()}</span><h3>${esc(ev.title)}</h3><p>${esc(ev.text)}</p>
       <div class="opts">${ev.options.map((o, i) => `<button class="opt" data-i="${i}"><b>${esc(o.label)}</b><small>${fxText(o.fx)}</small></button>`).join('')}</div>`,
     el => { audio.cue('tap'); closeModal(); sim.choose(+el.dataset.i); sim.save(); });
@@ -266,6 +443,7 @@
   }
   function help() {
     modal(`<span class="k">How to survive</span><h3>Thirty days of cold</h3>
+      <p><b>Touch:</b> drag to look around, pinch to zoom. Tap a building for its buttons. Tap the bubbles over buildings to collect what they made (porters carry the rest in at noon and 17:30, but a full store stops work). <b>Go</b> on the goal card shows you what to do next.</p>
       <p><b>Heat adds degrees.</b> The furnace adds +22° to +40° inside its ring (Low, Steady, Over), more per level. Outside it's −20° and falling. Below −5° people slowly get colder; walls help at night.</p>
       <p><b>Coal</b> runs the furnace. Build a mine on a dark seam, then warm the miners with a heat hub. <b>Food</b> is eaten at 18:00; hunters bring it, a cook stretches it. <b>Wood</b> builds.</p>
       <p><b>Cold people</b> get sick, then frostbitten, then are lost for good (not in Story). The infirmary heals them fast. <b>Storms</b> are forecast; stock coal and burn Over. The <b>Whiteout</b> comes on day 29.</p>
@@ -277,7 +455,7 @@
   function showTitle() {
     onTitle = true;
     $('title').classList.remove('hidden');
-    closeSheet(); if (placing) stopPlacing();
+    closeSheet(); closeRing(); if (placing) stopPlacing();
     const saved = sim.peek();
     const btns = [];
     if (saved && !saved.over) btns.push(`<button class="btn go" data-t="continue">Continue<small>Day ${1 + Math.floor(saved.t / sim.DAY)} · ${saved.people.length} people · ${saved.story ? 'Story' : 'Survival'}</small></button>`);
@@ -297,7 +475,10 @@
   });
   document.querySelectorAll('[data-story]').forEach(b => b.addEventListener('click', () => { settings.story = b.dataset.story === '1'; saveSettings(); audio.cue('tap'); showTitle(); }));
   $('soundBtn').addEventListener('click', () => { audio.start(); audio.setOn(!audio.on); showTitle(); });
-  function newWinter() { PSV.view && PSV.view.reset(); sim.newGame({ story: !!settings.story }); sim.save(); play(); toast(sim.S.msg, 4); }
+  function newWinter() {
+    PSV.view && PSV.view.reset(); sim.newGame({ story: !!settings.story }); sim.save(); play(); toast(sim.S.msg, 4);
+    setTimeout(() => { if (!onTitle && sim.S.goal === 0 && !placing) point($('qGo'), 5); }, 2500);
+  }
   function play() {
     onTitle = false; $('title').classList.add('hidden'); hud();
     const S = sim.S;
@@ -305,12 +486,14 @@
   }
 
   /* ---------- loop ---------- */
-  let last = 0, hudT = 0, sheetT = 0, saveT = 0;
+  let last = 0, hudT = 0, sheetT = 0, sheetT2 = 0, saveT = 0;
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
     if (!document.hidden && PSV.view && sim.S) {
       if (!blocked()) sim.step(dt);
       PSV.view.draw(dt);
+      drawFloat(); drawHand(dt);
+      if (ring && (sheetT2 -= dt) <= 0) { sheetT2 = 0.4; renderRing(); }
       audio.update(dt);
       if ((hudT -= dt) <= 0) { hudT = 0.15; hud(); }
       if (sheet && sheet.kind !== 'build' && (sheetT -= dt) <= 0) { sheetT = 0.5; renderSheet(); }
@@ -323,7 +506,7 @@
   window.addEventListener('pagehide', () => { if (!onTitle) sim.save(); });
 
   PSV.ui = {
-    tileTap, toast, vibrate,
+    tileTap, ghostTo, toast, vibrate,
     start() {
       const saved = sim.peek();
       if (saved) sim.load(saved); else sim.newGame({ story: !!settings.story });

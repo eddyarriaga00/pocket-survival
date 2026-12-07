@@ -26,7 +26,13 @@
 </head>
 <body>
 <div id="game">
-  <canvas id="view" aria-label="The camp. Tap a tile; drag to look around; pinch to zoom."></canvas>
+  <canvas id="view" aria-label="The camp. Tap a building for its actions; drag to look around; pinch to zoom."></canvas>
+
+  <div id="float" class="float">
+    <div id="bubbles"></div>
+    <div id="ring" class="ring hidden"><div class="rname" id="ringName"></div><div id="ringBtns"></div></div>
+    <div id="ghostBtns" class="gbtns hidden"><button id="gNo" class="gno" aria-label="Cancel">✕</button><button id="gYes" class="gyes" aria-label="Build here">✓</button></div>
+  </div>
 
   <header id="hud">
     <div class="row top">
@@ -42,10 +48,11 @@
       <button class="chip" id="cPeople"><i>🧣</i><b id="rPeople">6</b><small id="dPeople"></small></button>
     </div>
     <div id="forecast" class="pill hidden"></div>
-    <div id="goal" class="goal hidden"></div>
   </header>
 
   <div id="toast" class="toast"></div>
+
+  <div id="quest" class="quest hidden"><span class="qi">📜</span><div><small>Goal</small><b id="qText"></b></div><button id="qGo">Go</button></div>
 
   <footer id="bar">
     <div class="seg burn" role="group" aria-label="Furnace burn">
@@ -56,7 +63,7 @@
     <button class="big speed" id="speedBtn"><span id="speedT">1×</span></button>
   </footer>
 
-  <div id="placeBar" class="placebar hidden"><span id="placeT">Tap a green tile</span><button id="placeCancel">Cancel</button></div>
+  <div id="placeBar" class="placebar hidden"><span id="placeT">Drag it where you want it</span><button id="placeCancel">Cancel</button><button id="placeOk" class="ok">✓ Build</button></div>
 
   <section id="sheet" class="sheet hidden" aria-live="polite">
     <div class="grab"></div>
@@ -81,6 +88,7 @@
   </div>
 </div>
 
+<div id="hand" class="hand hidden"><span>👆</span></div>
 <div id="rotate"><div>↻<br>Turn your phone upright</div></div>
 
 <script src="js/data.js"></script>
