@@ -1,6 +1,18 @@
 [
+  { "id": "2026-12-07b", "v": "0.2.0", "date": "Dec 7", "name": "The camp in 3D",
+    "lines": [
+      ["look", "The camp is 3D now: an angled view with firelight, shadows, pines and falling snow"],
+      ["feel", "Night falls and the furnace glow matters more; storms close in with fog"],
+      ["new", "Story difficulty: people get frostbitten but are never lost"]
+    ] },
   { "id": "2026-12-07a", "v": "0.1.0", "date": "Dec 7", "name": "First light",
     "lines": [
+  { "id": "2026-12-07b", "v": "0.2.0", "date": "Dec 7", "name": "The camp in 3D",
+    "lines": [
+      ["look", "The camp is 3D now: an angled view with firelight, shadows, pines and falling snow"],
+      ["feel", "Night falls and the furnace glow matters more; storms close in with fog"],
+      ["new", "Story difficulty: people get frostbitten but are never lost"]
+    ] },
       ["new", "PocketSurvival begins: the plan, the research and this concept board"],
       ["new", "A heat toy: keep the furnace burning, pitch tents, ride out the storms"],
       ["look", "Ember on blue snow: the first look at the camp"]

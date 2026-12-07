@@ -90,3 +90,9 @@ footer .fine { font-size: 11px; opacity: .8; }
 #rotate { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 9; place-items: center; text-align: center;
   font: 800 18px/1.6 var(--disp); color: var(--mute); }
 @media (orientation: landscape) and (max-height: 500px) { #rotate { display: grid; } }
+
+.mode { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 11px; color: var(--mute); }
+.mode span { font: 700 10px/1 var(--disp); letter-spacing: .12em; text-transform: uppercase; margin-right: 2px; }
+.mode button { flex: 1; font: 600 12px/1 var(--disp); color: var(--mute); background: var(--panel2); border: 1px solid var(--line);
+  border-radius: 999px; padding: 8px 6px; cursor: pointer; }
+.mode button.on { color: var(--ice); border-color: #3c5a80; background: #13213a; }

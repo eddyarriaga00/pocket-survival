@@ -19,6 +19,8 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
 <link rel="stylesheet" href="css/board.css">
 </head>
@@ -27,7 +29,7 @@
 
   <header class="top">
     <span class="brand"><img src="icons/icon.svg" alt="" width="22" height="22"> PocketSurvival</span>
-    <span class="pill" id="ver">v0.1.0 · planning</span>
+    <span class="pill" id="ver">v0.2.0 · planning</span>
   </header>
 
   <section class="hero">
@@ -53,6 +55,9 @@
         <button data-burn="1">Low</button><button data-burn="2" class="on">Steady</button><button data-burn="3">Overdrive</button>
       </div>
       <button class="go" id="gather">Expedition <small id="gatherT">+coal +wood</small></button>
+    </div>
+    <div class="mode" role="group" aria-label="Difficulty">
+      <span>Deaths</span><button data-story="0">Survival · permanent</button><button data-story="1">Story · none</button>
     </div>
     <p class="hint">Tap the snow to pitch a tent (5 wood). Tents inside the ring stay warm. Outside, people get cold, then frostbitten.
       Watch the storm forecast.</p>
@@ -125,10 +130,11 @@
     <h2>Roadmap</h2>
     <ol class="road">
       <li class="done"><b>M0 Planning</b><small>Repo, research, plan, this board</small></li>
-      <li><b>M1 Grey-box camp</b><small>Heat field, 6 buildings, survivors, day clock, saves</small></li>
+      <li class="done"><b>M0.2 The 3D angled view</b><small>The camp in three.js, day and night, storms, Story mode</small></li>
+      <li><b>M1 The camp in 3D</b><small>Heat field, 6 buildings, survivors, day clock, saves</small></li>
       <li><b>M2 Plough</b><small>The first expedition</small></li>
       <li><b>M3 The first Winter</b><small>Events, storms, the Whiteout, the thaw</small></li>
-      <li><b>M4 The look</b><small>three.js isometric camp, sound</small></li>
+      <li><b>M4 The look</b><small>Proper models, snow and heat shaders, sound</small></li>
       <li><b>M5 Four more runs</b><small>Fishing, pipes, sledge, scout</small></li>
       <li><b>M6 Raiders</b><small>30-second palisade fights, troop triangle</small></li>
       <li><b>M7–M8 Online</b><small>Cloud save, the Frostback hunt, leaderboards</small></li>
@@ -146,7 +152,22 @@
 <div id="rotate"><div>↻<br>Turn your phone upright</div></div>
 
 <script src="js/data.js"></script>
-<script src="js/heat.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/ui.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.min.js"}}</script>
+<script type="module">
+/* three.js comes in as a module; the game's own files are classic scripts that read window.THREE (the same loading as
+   PocketSoccer and PocketBasketball). No WebGL, or no three.js: the 2D view of the same camp takes over. */
+const load = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+const webgl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
+let view = '2d';
+if (webgl && !/[?&]2d\b/.test(location.search)) {
+  try { window.THREE = await import('three'); await load('js/camp3d.js'); view = '3d'; } catch (e) { console.warn('3D view unavailable, using 2D', e); }
+}
+if (view === '2d') await load('js/camp2d.js');
+document.documentElement.dataset.view = view;
+PSV.ui.start();
+</script>
 <script>
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>

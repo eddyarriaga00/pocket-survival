@@ -11,8 +11,9 @@ the same family of plain-JavaScript, no-install, phone-first browser games, publ
 
 Research behind every decision here: [RESEARCH.md](RESEARCH.md). Working status and test steps: [ROADMAP.md](ROADMAP.md).
 
-> Status (2026-12-07): **planning**. Nothing here is final. The live page is a concept board with a small playable
-> heat toy, so the owner can feel the core idea on a phone before the real build starts.
+> Status (2026-12-07): **planning, v0.2.0**. The live page is a concept board with a small playable heat toy, now in
+> the 3D angled view the game will use, so the owner can feel the core idea on a phone before the real build starts.
+> The owner's answer to the open questions: "make it a 3d angled view now … just do all ur recommendations" (§11).
 
 ---
 
@@ -58,11 +59,12 @@ PocketSurvival is its own game: its own world, names, art and rules. No Whiteout
                          Day 30: the Whiteout ──► Thaw: score, Legacy, next Winter
 ```
 
-- **Camp:** a small grid around one furnace, seen from above (later at an isometric angle). Drag to build, tap to
-  inspect. The heat field is drawn on the snow so you see exactly who is warm.
+- **Camp:** a small grid around one furnace, in 3D from a fixed isometric angle (45° around, about 35° down). Drag to
+  build, tap to inspect. The heat field is drawn on the snow so you see exactly who is warm.
 - **The burn:** Low, Steady, Overdrive. More burn means a wider ring and faster coal. Overdrive too long cracks the
   furnace.
-- **Day clock:** about 4 real minutes per day while the game is open. Night is colder. Work happens by day.
+- **Day clock:** real time while the game is open, about 4 real minutes per day (the toy runs 40 s days). Night is
+  colder and darker. Work happens by day. The clock stops when the game is closed.
 - **Events:** a card with two or three choices and a visible cost, Frostpunk-style (a stranger wants in; the
   hunters want to go out in a storm; the cook is stealing).
 - **Expeditions:** launched from the Gate. See §4.
@@ -88,7 +90,8 @@ PocketSurvival is its own game: its own world, names, art and rules. No Whiteout
 **Resources:** coal, wood, food (raw and meals), iron, and rare **steam cores** that only expeditions bring home.
 Five numbers, no more. (Whiteout's stack of gear, charms, pets, experts and VIP is the power creep its players hate.)
 
-**Survivors:** Healthy → Cold → Sick → Frostbitten → Lost. Traits like *Hardy*, *Cook*, *Night owl*, *Stubborn*.
+**Survivors:** Healthy → Cold → Sick → Frostbitten → Lost. Lost is permanent in **Survival**. **Story** difficulty
+lets people get frostbitten but never lost, for players who want the camp without the grief. Traits like *Hardy*, *Cook*, *Night owl*, *Stubborn*.
 Morale is one bar: it rises with warm meals and good choices, falls with deaths and broken promises.
 
 ## 4. Expeditions (the skill runs)
@@ -151,10 +154,15 @@ Built on the series' shared Firebase project (Auth + Realtime Database), the sam
 
 - Plain JavaScript, classic scripts, one namespace (`window.PSV`), no build step, GitHub Pages from `main`. Same
   layout as PocketSoccer and PocketBasketball: `index.html`, `css/`, `js/`, `icons/`, `audio/`, `docs/`, `tools/`.
-- **Rendering:** grey-box in Canvas 2D first (prototype the loop fast). For the real look, three.js r159 from
-  jsDelivr with an orthographic, isometric camera and low-poly models, as the sister games use (open question 2).
-- **Simulation:** a fixed-step, seeded, deterministic sim (`js/sim.js`) kept apart from rendering, so it can run
-  headless in Node for balance tests (`node tools/winter.js 50` = fifty Winters).
+- **Rendering: 3D from now on.** three.js r159 from jsDelivr (importmap + `window.THREE`, as PocketSoccer and
+  PocketBasketball load it), an orthographic camera at a fixed isometric angle, low-poly flat-shaded models built in
+  code, one shadow-casting sun or moon, and the furnace's point light. The heat ring is drawn on the snow. Day and night
+  and storms move the sky, fog and light. (`js/camp3d.js`.) The low-poly models will move to `.glb` files in M4.
+- **2D fallback:** with no WebGL, or `?2d` in the address, the same camp draws in Canvas 2D (`js/camp2d.js`), as
+  PocketFootball keeps a 2D renderer.
+- **Simulation:** a sim with no DOM and no drawing (`js/sim.js`), kept apart from rendering so both views share it and
+  it can run headless in Node for balance tests (`node tools/winter.js 50` = fifty Winters). From M1 it becomes
+  fixed-step and seeded.
 - **PWA:** manifest, network-first service worker, offline play, safe-area insets, portrait with a "Turn your phone
   upright" overlay. Haptics behind a setting.
 - **Saves:** `localStorage` key `pocketsurvival.save.v1`, exported/imported as text; cloud later.
@@ -165,21 +173,23 @@ Built on the series' shared Firebase project (Auth + Realtime Database), the sam
 | | Milestone | Done when |
 |---|---|---|
 | **M0** | Planning ✅ (2026-12-07) | Repo, docs, Pages concept board with the heat toy |
-| M1 | Grey-box camp | Grid, furnace + burn, heat field, 6 buildings, survivors with states, day clock, local save |
+| M1 | The camp in 3D | Grid, furnace + burn, heat field, 6 buildings, survivors with states, day clock, local save |
 | M2 | First expedition: Plough | Playable run that opens a road and brings coal |
 | M3 | The first Winter | 30 days, events, 3 forecast storms, the Whiteout, the thaw screen |
-| M4 | The look | three.js isometric camp, snow and heat shaders, sound |
+| M4 | The look | Proper `.glb` models, snow and heat shaders, sound (the 3D camera and lighting are already in) |
 | M5 | Fishing, Pipes, Sledge, Scout | All five runs |
 | M6 | Raiders | Palisade defence with the troop triangle |
 | M7 | Accounts & cloud save | `survival/<uid>` on the shared project |
 | M8 | The Frostback hunt | Weekly async boss and Winter leaderboards |
 
-## 11. Open questions for the owner
+## 11. Answered (2026-12-07)
 
-1. **Repo name:** `pocket-survival` (matches the sister games' slugs) with the display name **PocketSurvival**. OK?
-2. **2D or 3D:** grey-box in Canvas 2D, then three.js isometric (recommended), or 3D from day one?
-3. **Time:** real-time day clock while open (recommended), or day-by-day turns ("End day" button)?
-4. **Winter length:** 30 in-game days (about 2 hours of play) feels right for a first run. Longer?
-5. **Online:** start offline-only and add the shared hunt at M8 (recommended), or earlier?
-6. **Tone and art:** warm and cosy-bleak (orange firelight on blue snow, like the concept board), or darker?
-7. **Survivor deaths:** permanent (recommended, with a gentle "Story" difficulty that prevents them)?
+The owner: "make it a 3d angled view now, change to that and just do all ur recommendations."
+
+1. **Repo name:** `pocket-survival`, shown as **PocketSurvival**.
+2. **2D or 3D:** **3D now.** three.js isometric angle, with 2D kept only as a fallback.
+3. **Time:** a **real-time day clock** while the game is open. It stops when the game is closed.
+4. **Winter length:** **30 in-game days** (about 2 hours of play).
+5. **Online:** **offline-only first.** The shared Frostback hunt comes at M8.
+6. **Tone and art:** **cosy-bleak.** Orange firelight on blue snow, low-poly.
+7. **Survivor deaths:** **permanent**, with a **Story** difficulty where nobody is lost. Both are in the toy now.

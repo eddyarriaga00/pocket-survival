@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const PSV = window.PSV = window.PSV || {};
-  PSV.VERSION = '0.1.0';
+  PSV.VERSION = '0.2.0';
   PSV.STAGE = 'planning';
   // Fictional names only (the series keeps its own world).
   PSV.NAMES = ['Mara', 'Ivo', 'Tess', 'Bram', 'Oona', 'Kit', 'Sorrel', 'Juno', 'Pell', 'Rhea', 'Anselm', 'Wren',

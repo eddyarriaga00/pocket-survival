@@ -7,8 +7,8 @@ actually fail, short skill runs out in the snow, and nothing for sale.**
 
 **Open the concept board:** https://eddyarriaga00.github.io/pocket-survival/ (add it to your home screen)
 
-> **Stage: planning (v0.1.0).** The live page is a concept board with a small playable heat toy. The real game
-> starts at milestone M1. See [docs/PLAN.md](docs/PLAN.md).
+> **Stage: planning (v0.2.0).** The live page is a concept board with a small playable heat toy, in the 3D angled view
+> the game will use. The real game starts at milestone M1. See [docs/PLAN.md](docs/PLAN.md).
 
 A Pocket game, alongside [PocketSoccer](https://github.com/eddyarriaga00/pocket-soccer),
 [PocketBasketball](https://github.com/eddyarriaga00/pocket-basketball),
@@ -44,7 +44,9 @@ python3 tools/serve.py        # http://localhost:48251/ at phone size (390×844)
 
 ## How it is built
 
-Plain JavaScript and Canvas 2D for now (three.js r159 from M4), with no build step. It is a PWA with a network-first
+Plain JavaScript and three.js r159 (from jsDelivr, as the sister games load it), with no build step. The camp is seen
+from a fixed isometric angle: low-poly models, firelight, shadows, day and night, and storms. With no WebGL, or `?2d` in
+the address, a 2D view of the same camp takes over. It is a PWA with a network-first
 service worker, so it plays offline once it has loaded. It is hosted on GitHub Pages from `main`.
 
 The world, names and art are all its own and fictional. Nothing is sold here.
