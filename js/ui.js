@@ -350,13 +350,14 @@
     if (placing) point($('gYes'), 4);
   });
 
-  function tileTap(c, r) {
+  function tileTap(c, r, px, py) {
     if (onTitle || modalOpen || !sim.S) return;
     if (placing) return ghostTo(c, r);
     if (PSV.hud.panel) PSV.hud.close();
     const b = sim.buildingAt(c, r);
-    if (b) { if (sheet) closeSheet(); return ring && ring.id === b.id ? closeRing() : openRing(b); }
+    if (b) { if (sheet) closeSheet(); if (ring && ring.id === b.id) return closeRing(); PSV.chief && PSV.chief.walkTo(b.c + 0.5, b.r + 0.5, true); return openRing(b); }
     if (ring || sheet) { closeRing(); return closeSheet(); }
+    if (PSV.chief && px != null && PSV.chief.walkTo(px, py)) { audio.cue('tick'); if (sim.seamAt(c, r)) toast('A coal seam. Build a coal mine here.', 2); return; }
     if (sim.seamAt(c, r)) return toast('A coal seam. Build a coal mine here.');
     if (c >= 0 && r >= 0 && c < sim.COLS && r < sim.ROWS) {
       const felt = sim.feltAt(c + 0.5, r + 0.5);
@@ -443,6 +444,7 @@
   }
   function help() {
     modal(`<span class="k">How to survive</span><h3>The endless winter</h3>
+      <p><b>You are the Chief:</b> tap the snow to walk there, and walk over the glowing supplies to pick them up.</p>
       <p><b>Touch:</b> drag to look around, pinch to zoom. Tap a building for its buttons: upgrade, speed up, collect, move. Tap the bubbles over buildings to collect. The quest card says what to do next; <b>Claim</b> it for rewards.</p>
       <p><b>Builders:</b> building and upgrading take time (one builder, two from furnace level 4). Speed-ups from your bag cut the wait; the last minute is free. Nothing can go above the furnace's level.</p>
       <p><b>Heroes</b> come from recruit tickets; field manuals level them up and duplicates add stars. Each has a town skill and joins marches.</p>
@@ -477,6 +479,7 @@
   $('soundBtn').addEventListener('click', () => { audio.start(); audio.setOn(!audio.on); showTitle(); });
   function newWinter() {
     PSV.view && PSV.view.reset(); sim.newGame({ story: !!settings.story }); sim.save(); play(); toast(sim.S.msg, 4);
+    setTimeout(() => { if (!onTitle && PSV.chief) toast('You are the Chief. Tap the snow to walk, and grab the supplies lying around.', 5); }, 4500);
     setTimeout(() => { if (!onTitle && sim.S.goal === 0 && !placing) point($('qGo'), 5); }, 2500);
   }
   function play() {
@@ -494,6 +497,7 @@
       PSV.view.draw(dt);
       drawFloat(); drawHand(dt);
       PSV.hud && PSV.hud.frame(dt, onTitle);
+      PSV.chief && PSV.chief.frame(dt, now / 1000, onTitle || modalOpen);
       if (ring && (sheetT2 -= dt) <= 0) { sheetT2 = 0.4; renderRing(); }
       audio.update(dt);
       if ((hudT -= dt) <= 0) { hudT = 0.15; hud(); }

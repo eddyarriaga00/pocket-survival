@@ -1,4 +1,10 @@
 [
+  { "id": "2026-12-07g", "v": "0.7.0", "date": "Dec 7", "name": "You are the Chief",
+    "lines": [
+      ["new", "You walk the town now: tap the snow and the Chief walks there, around the buildings, with the camera following"],
+      ["new", "Supplies turn up around town (wood, coal, food, now and then a chest, gems or a speed-up). Walk over them to pick them up"],
+      ["feel", "Tap a building and the Chief heads over to it while its buttons open"]
+    ] },
   { "id": "2026-12-07f", "v": "0.6.0", "date": "Dec 7", "name": "The town builder",
     "lines": [
       ["new", "Heroes: six to collect, with their own portraits. Recruit with tickets, level up with manuals, add stars with duplicates. Each has a town skill"],

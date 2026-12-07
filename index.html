@@ -135,7 +135,7 @@ const load = f => new Promise((ok, no) => { const s = document.createElement('sc
 const webgl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
 let view = '2d';
 if (webgl && !/[?&]2d\b/.test(location.search)) {
-  try { window.THREE = await import('three'); await load('js/camp3d.js'); await load('js/world3d.js'); view = '3d'; } catch (e) { console.warn('3D view unavailable, using 2D', e); }
+  try { window.THREE = await import('three'); await load('js/camp3d.js'); await load('js/world3d.js'); await load('js/chief.js'); view = '3d'; } catch (e) { console.warn('3D view unavailable, using 2D', e); }
 }
 if (view === '2d') await load('js/camp2d.js');
 document.documentElement.dataset.view = view;

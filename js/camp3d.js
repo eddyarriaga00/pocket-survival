@@ -755,7 +755,7 @@
     if (moved <= 8 && e.type === 'pointerup') {
       vel.x = vel.y = 0;
       if (mode === 'world') { if (floorAt(e.clientX, e.clientY, hit) && PSV.world3d) PSV.world3d.tap(hit.x, hit.z); return; }
-      const t = tileUnder(e.clientX, e.clientY); if (t) PSV.ui.tileTap(t.c, t.r);
+      const t = tileUnder(e.clientX, e.clientY); if (t) PSV.ui.tileTap(t.c, t.r, hit.x + HALF, hit.z + HALF);
     }
   };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);

@@ -8,6 +8,7 @@ Update this file after every item.
 - **Branch:** commit on `main` and push `main` (as in the sister games). Every push redeploys the live GitHub Pages
   site, so run "How to test" before pushing.
 - **Rollback points** (newest first; the commit is the last good `main` before that change):
+  - `f073ea0`, before the Chief you walk around as (js/chief.js), 2026-12-07.
   - `93b5b0e`, before the town builder (timers, heroes, world map, quests, events, endless winter), 2026-12-07.
   - `ebd2e63`, before the graphics pass (remodelled buildings, people, plaza, paths, fence, glow, frost), 2026-12-07.
   - `88680a6`, before the city-builder controls (action ring, bubbles, drag-to-place), 2026-12-07.
@@ -89,6 +90,12 @@ with troops, upgrade timers and power, events and daily rewards. Everything is o
 - [x] Endless winter: a storm about every ten days, a Great Blizzard every tenth day (−58°, 5° colder each time),
       wind chill in storms. Balance (winter.js, 30 days): active towns 8/8 with no one lost; a neglected town
       (furnace never upgraded) falls 6 times in 8. 60 days: 4/4, furnace level about 8
+
+### The Chief (2026-12-07) ✅ v0.7.0
+The owner's note: "it doesn't have me walking around". Research: the genre leader's hero modes are formation battles,
+so the walking here is our own take.
+- [x] js/chief.js: a Chief you control. Tap the snow to walk (path-finding around buildings), the camera follows
+- [x] Supplies spawn around town (saved in S.drops); walking over one picks it up with the fly-to-HUD effect
 
 ### M2 First expedition: Plough
 ### M3 The rest of the Winter: more events, raiders' warnings, leaders joining through the story
