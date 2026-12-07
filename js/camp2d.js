@@ -87,5 +87,5 @@
   PSV.view = { kind: '2d', draw, setPlacing(t) { placing = t; }, setGhost(g) { ghost = g; }, focus() {}, select(t) { selected = t; },
     project(c, r) { return this.at(c + 0.5, r + 0.5, 0); },
     at(x, y, h) { const b = cv.getBoundingClientRect(); return { x: b.left + OX + x * T, y: b.top + OY + y * T - (h || 0) * T * 0.45 }; },
-    zoom: 1, reset() { ghost = null; } };
+    zoom: 1, mode: 'camp', setMode() {}, reset() { ghost = null; } };
 })();

@@ -8,9 +8,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PocketSurvival">
 <meta name="theme-color" content="#060a13">
-<meta name="description" content="PocketSurvival: keep the furnace burning. A frozen-world city builder for your phone. 30 days to the Whiteout.">
+<meta name="description" content="PocketSurvival: keep the furnace burning. A frozen-world town builder for your phone: heroes, a world map, endless winter.">
 <meta property="og:title" content="PocketSurvival">
-<meta property="og:description" content="Keep the furnace burning. Survival that can fail, 30 days to the Whiteout, nothing for sale.">
+<meta property="og:description" content="Keep the furnace burning. Build your town, recruit heroes, march out on the world map. Endless winter, nothing for sale.">
 <meta property="og:image" content="icons/icon-512.png">
 <title>PocketSurvival</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -34,11 +34,13 @@
     <div id="ghostBtns" class="gbtns hidden"><button id="gNo" class="gno" aria-label="Cancel">✕</button><button id="gYes" class="gyes" aria-label="Build here">✓</button></div>
   </div>
 
+  <div id="badges" class="badges"></div>
+
   <header id="hud">
     <div class="row top">
+      <button class="chief" id="chief" aria-label="Chief and power"><span class="ava">🔥<b id="hLv">1</b></span><div><small>Power</small><b id="hPow">0</b></div></button>
       <div class="clock"><b id="hDay">Day 1</b><small id="hTime">07:00</small></div>
       <div class="temp" id="tempBox"><b id="hTemp">-20°</b><small id="hFelt">in the ring +10°</small></div>
-      <div class="hope"><small>Hope <b id="hHopeN">60</b></small><div class="bar"><i id="hHope"></i></div></div>
       <button class="icon" id="menuBtn" aria-label="Menu">☰</button>
     </div>
     <div class="row res">
@@ -46,21 +48,39 @@
       <button class="chip" id="cWood"><i>🪵</i><b id="rWood">30</b><small id="dWood"></small></button>
       <button class="chip" id="cFood"><i>🍖</i><b id="rFood">16</b><small id="dFood"></small></button>
       <button class="chip" id="cPeople"><i>🧣</i><b id="rPeople">6</b><small id="dPeople"></small></button>
+      <button class="chip gem" id="cGems"><i>💎</i><b id="rGems">0</b></button>
     </div>
-    <div id="forecast" class="pill hidden"></div>
+    <div class="row sub2">
+      <div class="hope"><small>Hope <b id="hHopeN">60</b></small><div class="bar"><i id="hHope"></i></div></div>
+      <div id="forecast" class="pill hidden"></div>
+    </div>
   </header>
+
+  <aside id="side" class="side">
+    <button class="sb" id="sbLogin"><span>🎁</span><small>Gift</small></button>
+    <button class="sb" id="sbDaily"><span>📅</span><small>Daily</small></button>
+    <button class="sb ev" id="sbEvent"><span id="sbEvIcon">🐺</span><small id="sbEvT">2d</small></button>
+  </aside>
+  <div id="queue" class="queue"></div>
 
   <div id="toast" class="toast"></div>
 
   <div id="quest" class="quest hidden"><span class="qi">📜</span><div><small>Goal</small><b id="qText"></b></div><button id="qGo">Go</button></div>
 
   <footer id="bar">
-    <div class="seg burn" role="group" aria-label="Furnace burn">
-      <button data-burn="1">Low</button><button data-burn="2" class="on">Steady</button><button data-burn="3">Over</button>
+    <div class="tools">
+      <div class="seg burn" role="group" aria-label="Furnace burn">
+        <button data-burn="1">Low</button><button data-burn="2" class="on">Steady</button><button data-burn="3">Over</button>
+      </div>
+      <button class="speed" id="speedBtn"><span id="speedT">1×</span></button>
     </div>
-    <button class="big build" id="buildBtn"><span>🔨</span>Build</button>
-    <button class="big haul" id="haulBtn"><span>🛷</span><em id="haulT">Haul</em></button>
-    <button class="big speed" id="speedBtn"><span id="speedT">1×</span></button>
+    <nav class="nav">
+      <button class="nb" id="nbHeroes"><span>⭐</span>Heroes</button>
+      <button class="nb" id="nbBag"><span>🎒</span>Bag</button>
+      <button class="nb big" id="buildBtn"><span>🔨</span>Build</button>
+      <button class="nb" id="nbQuests"><span>📜</span>Quests</button>
+      <button class="nb" id="nbWorld"><span>🗺️</span>World</button>
+    </nav>
   </footer>
 
   <div id="placeBar" class="placebar hidden"><span id="placeT">Drag it where you want it</span><button id="placeCancel">Cancel</button><button id="placeOk" class="ok">✓ Build</button></div>
@@ -70,13 +90,22 @@
     <div id="sheetBody"></div>
   </section>
 
+  <section id="panel" class="panel hidden" role="dialog">
+    <div class="phead"><h2 id="pTitle"></h2><button id="pClose" class="x" aria-label="Close">✕</button></div>
+    <div id="pTabs" class="ptabs hidden"></div>
+    <div id="pBody" class="pbody"></div>
+  </section>
+
+  <div id="rewards" class="rewards hidden"><div class="rwcard"><div class="rwrays"></div><h3 id="rwTitle">Rewards</h3><div id="rwItems" class="rwitems"></div><button id="rwOk" class="btn gold">Collect</button></div></div>
+  <div id="reveal" class="reveal hidden"><div id="revealCard" class="rvcard"></div><p class="tapon">Tap to continue</p></div>
+
   <div id="modal" class="modal hidden"><div class="card" id="modalCard"></div></div>
 
   <div id="title" class="title">
     <div class="tcard">
       <img src="icons/icon.svg" alt="" width="84" height="84">
       <h1>Pocket<span>Survival</span></h1>
-      <p class="tag">Keep the furnace burning. 30 days to the Whiteout.</p>
+      <p class="tag">Keep the furnace burning. Build a town, recruit heroes, march into the endless winter.</p>
       <div id="titleBtns" class="tbtns"></div>
       <div class="mode" role="group" aria-label="Difficulty">
         <button data-story="0" class="on">Survival<small>the cold is final</small></button>
@@ -93,8 +122,11 @@
 
 <script src="js/data.js"></script>
 <script src="js/sim.js"></script>
+<script src="js/meta.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/portraits.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/hud.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.min.js"}}</script>
 <script type="module">
 /* three.js comes in as a module; the game's own files are classic scripts that read window.THREE (the same loading as
@@ -103,7 +135,7 @@ const load = f => new Promise((ok, no) => { const s = document.createElement('sc
 const webgl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
 let view = '2d';
 if (webgl && !/[?&]2d\b/.test(location.search)) {
-  try { window.THREE = await import('three'); await load('js/camp3d.js'); view = '3d'; } catch (e) { console.warn('3D view unavailable, using 2D', e); }
+  try { window.THREE = await import('three'); await load('js/camp3d.js'); await load('js/world3d.js'); view = '3d'; } catch (e) { console.warn('3D view unavailable, using 2D', e); }
 }
 if (view === '2d') await load('js/camp2d.js');
 document.documentElement.dataset.view = view;

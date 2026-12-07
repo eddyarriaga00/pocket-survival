@@ -23,7 +23,7 @@
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 1.08;
   renderer.outputColorSpace = T.SRGBColorSpace;
 
   const scene = new T.Scene();
@@ -159,12 +159,13 @@
     return out;
   }
   const dummy = new T.Object3D();
-  function instances(geo, list, shadow) {
+  function instances(geo, list, shadow, parent) {
     const im = new T.InstancedMesh(geo, vcMat, list.length);
     list.forEach((p, i) => { dummy.position.set(p.x, p.y || 0, p.z); dummy.rotation.set(p.rx || 0, p.ry || 0, 0); dummy.scale.set(p.s, p.sy || p.s, p.s); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); });
     im.castShadow = shadow !== false; im.receiveShadow = true;
-    scene.add(im); return im;
+    (parent || scene).add(im); return im;
   }
+  const GEOS = {};
   // Additive glow sprites: windows, fires, lanterns. k is the brightness at night.
   function halo(size, color, k) {
     const s = new T.Sprite(new T.SpriteMaterial({ map: puffTex, color, transparent: true, depthWrite: false, depthTest: false, blending: T.AdditiveBlending }));
@@ -429,7 +430,36 @@
       g.userData = { steam: new T.Vector3(0, 1.12, 0), halos: [h] };
       return g;
     },
+    barracks() {
+      const g = new T.Group();
+      g.add(box(0.8, 0.12, 0.6, mat.stone2, 0, 0, -0.06));
+      g.add(box(0.74, 0.34, 0.54, mat.log, 0, 0.12, -0.06));
+      snowRoof(g, 0.9, 0.7, 0.28, 0.46, M('#3e4a63'), 0, -0.06, 7);
+      g.add(box(0.16, 0.26, 0.02, mat.darker, -0.12, 0.12, 0.215));
+      const w = box(0.12, 0.09, 0.02, mat.win, 0.18, 0.26, 0.215); g.add(w);
+      for (const x of [-0.3, 0.3]) g.add(box(0.05, 0.5, 0.05, mat.dark, x, 0, 0.23));
+      // banner
+      g.add(cyl(0.012, 0.012, 1.15, 5, mat.iron2, -0.42, 0, 0.3));
+      const ban = new T.Mesh(new T.PlaneGeometry(0.18, 0.3).translate(0.09, -0.15, 0), M('#2f5fa8', { side: T.DoubleSide })); ban.position.set(-0.42, 1.1, 0.3); g.add(ban);
+      g.add(box(0.05, 0.05, 0.005, mat.brass, -0.33, 0.95, 0.305));
+      // weapon rack and a straw dummy
+      g.add(box(0.3, 0.03, 0.03, mat.wood, 0.3, 0.28, 0.38), box(0.03, 0.3, 0.03, mat.wood, 0.17, 0, 0.38), box(0.03, 0.3, 0.03, mat.wood, 0.43, 0, 0.38));
+      for (let i = 0; i < 3; i++) { const sp = cyl(0.008, 0.008, 0.46, 4, mat.wood, 0.21 + i * 0.09, 0, 0.36); sp.rotation.x = -0.15; g.add(sp, cone(0.018, 0.06, 4, mat.iron2, 0.21 + i * 0.09, 0.46, 0.3)); }
+      g.add(cyl(0.015, 0.015, 0.36, 4, mat.wood, -0.12, 0, 0.46), cyl(0.07, 0.06, 0.18, 7, M('#d8b45a'), -0.12, 0.2, 0.46), new T.Mesh(new T.SphereGeometry(0.055, 7, 5), M('#d8b45a')).translateX(-0.12).translateY(0.44).translateZ(0.46));
+      shadowed(g);
+      const h = halo(0.7, '#ffb060', 0.7); h.position.set(0.18, 0.3, 0.26); g.add(h);
+      g.userData = { flag: ban, wins: [[w, mat.win, mat.winCold]], halos: [h] };
+      return g;
+    },
   };
+  // Scaffolding over anything being built or upgraded.
+  const scafGeo = (() => {
+    const parts = [];
+    for (const [x, z] of [[-0.42, -0.36], [0.42, -0.36], [-0.42, 0.36], [0.42, 0.36]]) parts.push([gBox(0.035, 0.9, 0.035, x, 0.45, z), '#8a6a48']);
+    for (const y of [0.3, 0.62]) { parts.push([gBox(0.88, 0.03, 0.03, 0, y, 0.36), '#a07a50'], [gBox(0.88, 0.03, 0.03, 0, y, -0.36), '#a07a50'], [gBox(0.03, 0.03, 0.75, 0.42, y, 0), '#a07a50'], [gBox(0.03, 0.03, 0.75, -0.42, y, 0), '#a07a50']); }
+    parts.push([gBox(0.9, 0.02, 0.2, 0, 0.62, 0.3), '#c9a478']);
+    return merge(parts);
+  })();
 
   const views = new Map();     // building id → { g, type, born, warmK }
   let ghost = null, ghostView = null;                           // { type, c, r, ok, id } while placing or moving
@@ -460,6 +490,13 @@
       }
       v.g.visible = !(ghost && ghost.id === b.id);
       v.g.position.set(wx(b.c + 0.5), 0, wz(b.r + 0.5));
+      if (b.up && !v.scaf) { v.scaf = new T.Mesh(scafGeo, vcMat); v.scaf.castShadow = true; v.g.add(v.scaf); }
+      if (!b.up && v.scaf) { v.g.remove(v.scaf); v.scaf = null; v.g.scale.y = v.g.scale.x; for (let i = 0; i < 8; i++) { const a = i * 0.785; puff(v.g.position.x + Math.cos(a) * 0.45, 0.2, v.g.position.z + Math.sin(a) * 0.45, '#ffe0a0', 0.4, 1.0, 0.3); } }
+      if (v.scaf && v.born >= 1) {
+        const k = Math.min(1, (PSV.now() - b.up.start) / Math.max(1, b.up.end - b.up.start));
+        if (b.lv === 0) { v.g.scale.set(1, 0.3 + 0.7 * k, 1); v.scaf.scale.y = 1 / (0.3 + 0.7 * k); }
+        v.scaf.position.y = Math.sin(t * 9) * 0.004;
+      }
       if (v.born < 1) { v.born = Math.min(1, v.born + dt * 2.5); const k = v.born; v.g.scale.setScalar(Math.max(0.01, k) * (1 + Math.sin(k * Math.PI) * 0.18)); }
       const u = v.g.userData;
       const warm = b.type === 'furnace' || sim.feltAt(b.c + 0.5, b.r + 0.5) >= -5;
@@ -514,16 +551,18 @@
       lists[v].push({ x, z, s: 0.75 + rnd() * 0.85, ry: rnd() * 6.3 });
     }
     lists.forEach((l, i) => instances(geos[i], l));
+    GEOS.pines = geos.slice(0, 3);
     const rockGeo = merge([[new T.DodecahedronGeometry(0.3, 0), '#7f8ea3'], [new T.DodecahedronGeometry(0.24, 0).scale(1, 0.45, 1).translate(0, 0.17, 0), SNOW]]);
     const rocks = []; for (let i = 0; i < 46; i++) { const a = rnd() * Math.PI * 2, d = 6.5 + rnd() * 7, x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.max(Math.abs(x), Math.abs(z)) < 6.3 || (x < -5 && Math.abs(z) < 1.3)) continue; rocks.push({ x, z, y: 0.05, s: 0.5 + rnd() * 1.1, ry: rnd() * 6, rx: rnd() * 0.4 }); }
-    instances(rockGeo, rocks);
+    instances(rockGeo, rocks); GEOS.rock = rockGeo;
     const moundGeo = merge([[new T.SphereGeometry(1, 9, 5, 0, Math.PI * 2, 0, Math.PI / 2), SNOW]]);
     const mounds = []; for (let i = 0; i < 40; i++) { const a = rnd() * Math.PI * 2, d = 6.3 + rnd() * 9, x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.max(Math.abs(x), Math.abs(z)) < 6.2 || (x < -5 && Math.abs(z) < 1.4)) continue; mounds.push({ x, z, s: 0.3 + rnd() * 0.6, sy: 0.1 + rnd() * 0.12, ry: rnd() * 6 }); }
     instances(moundGeo, mounds, false);
     // The fence: posts with snow caps, two rails, a gate on the west side where the haulers go out.
     const F = HALF + 0.15, posts = [];
     for (let t = -F; t <= F + 0.01; t += 0.55) for (const [x, z] of [[t, -F], [t, F], [-F, t], [F, t]]) { if (x === -F && Math.abs(z) < 0.9) continue; posts.push({ x, z, s: 1, ry: rnd() }); }
-    instances(merge([[gCyl(0.04, 0.05, 0.42, 6), '#6b4a30'], [gCone(0.045, 0.08, 6, 0, 0.42), '#6b4a30'], [gCyl(0.05, 0.05, 0.03, 6, 0, 0.42), SNOW]]), posts);
+    GEOS.post = merge([[gCyl(0.04, 0.05, 0.42, 6), '#6b4a30'], [gCone(0.045, 0.08, 6, 0, 0.42), '#6b4a30'], [gCyl(0.05, 0.05, 0.03, 6, 0, 0.42), SNOW]]);
+    instances(GEOS.post, posts);
     const rails = [];
     const rail = (x1, z1, x2, z2) => { const L = Math.hypot(x2 - x1, z2 - z1), a = Math.atan2(z2 - z1, x2 - x1); for (const y of [0.16, 0.32]) { const g = gBox(L, 0.035, 0.03, 0, y).rotateY(-a).translate((x1 + x2) / 2, 0, (z1 + z2) / 2); rails.push([g, '#7a5535']); rails.push([gBox(L, 0.012, 0.035, 0, y + 0.035).rotateY(-a).translate((x1 + x2) / 2, 0, (z1 + z2) / 2), SNOW]); } };
     rail(-F, -F, F, -F); rail(-F, F, F, F); rail(F, -F, F, F); rail(-F, -F, -F, -0.9); rail(-F, 0.9, -F, F);
@@ -656,14 +695,15 @@
   const ray = new T.Raycaster(), ndc = new T.Vector2(), floor = new T.Plane(new T.Vector3(0, 1, 0), 0), hit = new T.Vector3(), hit2 = new T.Vector3();
   const ptrs = new Map(); let moved = 0, pinch0 = 0, zoom0 = zoom, dragGhost = false, lastMove = 0; const grab = { c: 0, r: 0 };
   const camRight = new T.Vector3(), camFwd = new T.Vector3();
-  const ZMIN = 0.8, ZMAX = 2.8, BOUND = 5.6;
+  let mode = 'camp', campSaved = null;
+  const zmin = () => (mode === 'world' ? 0.55 : 0.8), zmax = () => (mode === 'world' ? 2.2 : 2.8), bound = () => (mode === 'world' ? 19 : 5.6);
   function floorAt(x, y, out) {
     const b = cv.getBoundingClientRect();
     ndc.set(((x - b.left) / b.width) * 2 - 1, -((y - b.top) / b.height) * 2 + 1);
     ray.setFromCamera(ndc, cam);
     return ray.ray.intersectPlane(floor, out);
   }
-  function clampTarget() { target.x = Math.max(-BOUND, Math.min(BOUND, target.x)); target.z = Math.max(-BOUND, Math.min(BOUND, target.z)); }
+  function clampTarget() { const B = bound(); target.x = Math.max(-B, Math.min(B, target.x)); target.z = Math.max(-B, Math.min(B, target.z)); }
   function pan(dx, dy) {
     const wpp = (cam.right - cam.left) / zoom / cv.clientWidth;
     camRight.setFromMatrixColumn(cam.matrixWorld, 0); camRight.y = 0; camRight.normalize();
@@ -673,7 +713,7 @@
   }
   // Zoom so the ground point under (x, y) stays under it.
   function zoomAbout(z, x, y) {
-    z = Math.max(ZMIN, Math.min(ZMAX, z));
+    z = Math.max(zmin(), Math.min(zmax(), z));
     const a = floorAt(x, y, hit) ? hit.clone() : null;
     zoom = z; placeCam();
     if (a && floorAt(x, y, hit2)) { target.x += a.x - hit2.x; target.z += a.z - hit2.z; clampTarget(); placeCam(); }
@@ -685,7 +725,7 @@
     glide.to = glide.zoom = null; vel.x = vel.y = 0;
     if (ptrs.size === 1) {
       moved = 0; dragGhost = false;
-      if (ghost) { const t = tileUnder(e.clientX, e.clientY); if (t && Math.abs(t.c - ghost.c) <= 1 && Math.abs(t.r - ghost.r) <= 1 && Math.hypot(hit.x - wx(ghost.c + 0.5), hit.z - wz(ghost.r + 0.5)) < 0.95) { dragGhost = true; grab.c = ghost.c - t.c; grab.r = ghost.r - t.r; } }
+      if (ghost && mode === 'camp') { const t = tileUnder(e.clientX, e.clientY); if (t && Math.abs(t.c - ghost.c) <= 1 && Math.abs(t.r - ghost.r) <= 1 && Math.hypot(hit.x - wx(ghost.c + 0.5), hit.z - wz(ghost.r + 0.5)) < 0.95) { dragGhost = true; grab.c = ghost.c - t.c; grab.r = ghost.r - t.r; } }
     }
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = zoom; moved = 99; dragGhost = false; }
   });
@@ -712,7 +752,11 @@
     if (performance.now() - lastMove > 90 || dragGhost) vel.x = vel.y = 0;    // let go after stopping: no fling
     lastMove = 0;
     if (dragGhost) { dragGhost = false; return; }
-    if (moved <= 8 && e.type === 'pointerup') { vel.x = vel.y = 0; const t = tileUnder(e.clientX, e.clientY); if (t) PSV.ui.tileTap(t.c, t.r); }
+    if (moved <= 8 && e.type === 'pointerup') {
+      vel.x = vel.y = 0;
+      if (mode === 'world') { if (floorAt(e.clientX, e.clientY, hit) && PSV.world3d) PSV.world3d.tap(hit.x, hit.z); return; }
+      const t = tileUnder(e.clientX, e.clientY); if (t) PSV.ui.tileTap(t.c, t.r);
+    }
   };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('wheel', e => { e.preventDefault(); glide.to = glide.zoom = null; zoomAbout(zoom * (e.deltaY < 0 ? 1.1 : 0.9), e.clientX, e.clientY); }, { passive: false });
@@ -738,6 +782,11 @@
   function draw(dt) {
     const st = S(); if (!st) return;
     clock += dt;
+    if (mode === 'world' && PSV.world3d) {
+      moveCam(dt); PSV.world3d.draw(dt);
+      if (frostK !== 0) { frostK = 0; frostEl.style.opacity = 0; }
+      renderer.render(PSV.world3d.scene, cam); return;
+    }
     const t = clock, night = sim.nightness(), storm = sim.stormNow(), lit = st.coal > 0;
     const flick = 1 + Math.sin(t * 9) * 0.06 + Math.sin(t * 23) * 0.04;
     moveCam(dt);
@@ -918,6 +967,8 @@
   resize();
   window.addEventListener('resize', resize);
   if (window.ResizeObserver) new ResizeObserver(resize).observe(cv);
+  PSV.gfx = { T, M, mat, merge, gBox, gCyl, gCone, halo, snowTex, glowTex, puffTex, vcMat, MAKE, geos: GEOS,
+    instances: (parent, geo, list, shadow) => instances(geo, list, shadow, parent), target: () => target };
   PSV.view = {
     kind: '3d', draw, renderer, scene, cam,
     setPlacing(type) { placing = type; },
@@ -927,6 +978,15 @@
     // Screen position of a sim point (x, y in tile units) at height h: for the bubbles, the action ring, the ✓.
     at(x, y, h) { const v = new T.Vector3(wx(x), h || 0, wz(y)).project(cam); const b = cv.getBoundingClientRect(); return { x: b.left + (v.x + 1) / 2 * b.width, y: b.top + (1 - v.y) / 2 * b.height }; },
     get zoom() { return zoom; },
+    get mode() { return mode; },
+    setMode(m) {
+      if (m === mode) return;
+      if (m === 'world') { campSaved = { x: target.x, z: target.z, zoom }; mode = m; target.set(0, 0, 0.35); zoom = 1.7; }
+      else { mode = m; if (campSaved) { target.x = campSaved.x; target.z = campSaved.z; zoom = campSaved.zoom; } }
+      glide.to = glide.zoom = null; vel.x = vel.y = 0; placeCam();
+    },
+    atWorld(x, h, z) { const v = new T.Vector3(x, h, z).project(cam); const b = cv.getBoundingClientRect(); return { x: b.left + (v.x + 1) / 2 * b.width, y: b.top + (1 - v.y) / 2 * b.height }; },
+    focusWorld(x, z) { glide.to = new T.Vector3(x, 0, z + 0.35); glide.zoom = null; vel.x = vel.y = 0; },
     reset() { setGhost(null); views.forEach(v => scene.remove(v.g)); views.clear(); pviews.forEach(v => scene.remove(v.g)); pviews.clear(); seamKey = ''; pathKey = ''; },
   };
 })();

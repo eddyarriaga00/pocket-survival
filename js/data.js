@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const PSV = (typeof window !== 'undefined' ? window : globalThis).PSV = (typeof window !== 'undefined' ? window : globalThis).PSV || {};
-  PSV.VERSION = '0.5.0';
+  PSV.VERSION = '0.6.0';
   PSV.STAGE = 'prototype';
 
   // Fictional names only (the series keeps its own world).
@@ -29,9 +29,22 @@
     cookhouse: { name: 'Cookhouse', icon: '🍲', cost: { wood: 14, coal: 4 }, jobs: 1, desc: 'A cook makes the hunt go 50% further.' },
     infirmary: { name: 'Infirmary', icon: '🩺', cost: { wood: 14, coal: 6 }, jobs: 1, beds: 3, desc: 'Heals the sick and frostbitten 3× faster. A medic doubles it.' },
     hub: { name: 'Heat hub', icon: '♨️', cost: { wood: 18, coal: 10 }, desc: 'A small ring of heat of its own. Burns extra coal.' },
+    barracks: { name: 'Barracks', icon: '🛡️', cost: { wood: 20, food: 6 }, desc: 'Trains guards for the world map: gathering and hunting beasts.' },
   };
-  PSV.BUILD_ORDER = ['tent', 'woodyard', 'coalmine', 'hunters', 'cookhouse', 'infirmary', 'hub'];
-  PSV.FURNACE_UP = [null, null, { wood: 30, coal: 20 }, { wood: 50, coal: 40 }]; // cost to reach level 2, 3
+  PSV.BUILD_ORDER = ['tent', 'woodyard', 'coalmine', 'hunters', 'barracks', 'cookhouse', 'infirmary', 'hub'];
+  // Seconds to build (level 1). Upgrades take BUILD_TIME × 1.7^(level - 2) at least 20 s.
+  PSV.BUILD_TIME = { furnace: 40, tent: 4, cabin: 15, woodyard: 8, coalmine: 10, hunters: 8, cookhouse: 12, infirmary: 14, hub: 14, barracks: 12 };
+  PSV.MAX_LV = 10;
+  // Cost to take a building from level lv to lv + 1 (the furnace: S.level to S.level + 1).
+  PSV.upCost = function (type, lv) {
+    if (type === 'furnace') return { wood: Math.round(30 * Math.pow(1.6, lv - 1)), coal: Math.round(20 * Math.pow(1.6, lv - 1)) };
+    const base = (PSV.BUILD[type].cost && PSV.BUILD[type].cost.wood) || 10, k = Math.pow(1.55, lv);
+    const c = { wood: Math.round(base * k) };
+    if (lv >= 2) c.coal = Math.round(base * 0.5 * Math.pow(1.5, lv - 1));
+    return c;
+  };
+  PSV.upTime = (type, to) => Math.round(Math.max(20, (PSV.BUILD_TIME[type] || 10) * (type === 'furnace' ? 2 : 1) * Math.pow(1.7, to - 2)));
+  PSV.FURNACE_UP = [null, null, PSV.upCost('furnace', 1), PSV.upCost('furnace', 2)]; // kept for older code
 
   /* Goals: they teach the camp one step at a time. */
   PSV.GOALS = [

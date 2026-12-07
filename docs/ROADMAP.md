@@ -8,6 +8,7 @@ Update this file after every item.
 - **Branch:** commit on `main` and push `main` (as in the sister games). Every push redeploys the live GitHub Pages
   site, so run "How to test" before pushing.
 - **Rollback points** (newest first; the commit is the last good `main` before that change):
+  - `93b5b0e`, before the town builder (timers, heroes, world map, quests, events, endless winter), 2026-12-07.
   - `ebd2e63`, before the graphics pass (remodelled buildings, people, plaza, paths, fence, glow, frost), 2026-12-07.
   - `88680a6`, before the city-builder controls (action ring, bubbles, drag-to-place), 2026-12-07.
   - `9c18999`, before the first playable Winter: the game moved to index.html, the board to board.html (2026-12-07).
@@ -20,9 +21,9 @@ Update this file after every item.
    the ring, storms come and go, night falls, and there are no console errors. `?2d` must give the 2D fallback.
    Headless screenshots: Chromium with `--use-angle=swiftshader --enable-unsafe-swiftshader`.
 3. `node tools/winter.js 20` runs twenty headless Winters on the real sim with a simple auto-player; `--lazy` plays
-   badly, `--story` uses Story difficulty. Every Winter must end, and the save must round-trip. Balance at v0.3.0:
-   good camp 16/16 thaws, about 1.5–2.5 lost; lazy camp loses most people in the Whiteout; `--notap` (never taps the
-   bubbles) still thaws but loses about 5.
+   badly, `--story` uses Story difficulty. Every Winter must end, and the save must round-trip. Balance at v0.6.0 (30 days):
+   active towns 8/8 standing, none lost; `--lazy` (no world map, furnace never upgraded) falls in 6 of 8; `--days=60`
+   runs longer towns.
 4. In the browser: `?play` skips the title, `?2d` forces the 2D view. `PSV.sim` is on the console
    (`PSV.sim.S.t = 29 * PSV.sim.DAY` jumps to the Whiteout).
 
@@ -71,6 +72,23 @@ Update this file after every item.
 - [x] Instanced, vertex-coloured scenery (about 300 trees, rocks, drifts, fence): about 160 draw calls in a busy camp
 - [x] Storm ground drift, two layers of snowfall, a night vignette, frost over the screen edges in the cold
 - [x] Adaptive resolution: drops a step when frames are slow (`?hq` turns it off for screenshots)
+
+### The town builder (2026-12-07) ✅ v0.6.0
+The owner loves the genre leader and wanted its loop: loot that bursts out of chests, polish, heroes, a world map
+with troops, upgrade timers and power, events and daily rewards. Everything is original (names, heroes, art).
+- [x] Levels 1–10 for every building; build and upgrade timers on the wall clock (they finish while the app is
+      closed); one builder, two from furnace level 4; nothing above the furnace's level; free under a minute
+- [x] Items and a bag: speed-ups, resource crates, field manuals, recruit tickets, three chests, gems
+- [x] Six original heroes (rare, epic, legendary) with SVG portraits drawn in code (js/portraits.js): recruit,
+      level with manuals, stars from duplicates; each has a town skill
+- [x] Barracks and guards; the world map (js/world3d.js) with forests, coal fields, elk herds and four beasts;
+      marches with a hero, gathering, battles by power, battle reports
+- [x] A 19-step quest chain with Claim, five daily quests and a chest, the 7-day gift, rotating two-day events
+- [x] The WOS-style HUD: chief and power, gems, side icons with red dots, the builder queue, a bottom nav, framed
+      panels, the reward popup with flying icons, the recruit card flip, level badges and build bars over buildings
+- [x] Endless winter: a storm about every ten days, a Great Blizzard every tenth day (−58°, 5° colder each time),
+      wind chill in storms. Balance (winter.js, 30 days): active towns 8/8 with no one lost; a neglected town
+      (furnace never upgraded) falls 6 times in 8. 60 days: 4/4, furnace level about 8
 
 ### M2 First expedition: Plough
 ### M3 The rest of the Winter: more events, raiders' warnings, leaders joining through the story

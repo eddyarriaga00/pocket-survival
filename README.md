@@ -2,14 +2,16 @@
 
 <img src="icons/icon.svg" alt="" width="96" align="right">
 
-**Keep the furnace burning. A frozen-world city builder for your phone: portrait, one thumb, survival that can
-actually fail, short skill runs out in the snow, and nothing for sale.**
+**Keep the furnace burning. A frozen-world town builder for your phone: build and upgrade your town, recruit
+heroes, march guards across the world map, and hold out through an endless winter. Nothing for sale.**
 
 **Play it now:** https://eddyarriaga00.github.io/pocket-survival/ (add it to your home screen for full screen)
 · [About the game](https://eddyarriaga00.github.io/pocket-survival/board.html)
 
-> **v0.4.0: the first Winter is playable,** with tap-a-building action buttons, resource bubbles, drag-to-place, and (v0.5.0) a full graphics pass. 30 days to the Whiteout. Next up: the Plough expedition.
-> See [docs/PLAN.md](docs/PLAN.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+> **v0.6.0: the town builder.** Build and upgrade timers with a builder queue and speed-ups, power, six heroes with
+> drawn portraits, a world map with beasts and resource nodes, a quest chain with Claim rewards, daily quests, a 7-day
+> gift, rotating events, chests and a bag. The winter no longer ends at day 30: storms every ten days and a Great
+> Blizzard every tenth day, colder each time. See [docs/PLAN.md](docs/PLAN.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 A Pocket game, alongside [PocketSoccer](https://github.com/eddyarriaga00/pocket-soccer),
 [PocketBasketball](https://github.com/eddyarriaga00/pocket-basketball),
@@ -17,33 +19,34 @@ A Pocket game, alongside [PocketSoccer](https://github.com/eddyarriaga00/pocket-
 
 ## The idea
 
-Games in this genre open with a great hour: a furnace in the snow, cold survivors, a storm on the way. Then they turn
-into timers, speed-ups and alliance chores, and the survival scenes from the ads never show up.
-PocketSurvival keeps that first hour going for the whole game:
-
-- **Survival that can fail.** Heat is a ring on the map. Coal runs out. Named people can be lost for good.
-- **The ads are the game.** Ploughing, ice fishing, heat pipes, sledge rescues and scouting are 1 to 3 minute skill
-  runs, and they are the core of the game rather than a weekend event.
-- **Your time, respected.** No speed-ups, no energy, nothing on a timetable. Nothing bad happens while you're away.
-- **Winters end.** You have 30 days to survive the Whiteout. Then the thaw scores your camp and you start again
-  somewhere new.
+A survival town builder in the style the genre made popular, played the way its fans like it: a furnace in the snow,
+buildings that level up on timers, heroes to collect, a world map to send guards across, rewards that burst out of
+chests. Two things stay from earlier versions: the cold is real (heat is a ring on the map, named people can be lost),
+and nothing is ever sold. Gems, speed-ups and recruit tickets all come from playing.
 
 ## How to play
 
-- **Heat adds degrees.** The furnace adds +22° to +40° inside its ring; outside it's −17° and falling all Winter.
-  Below −5° people get colder: sick, frostbitten, then lost for good (Story difficulty: never lost).
-- **Build** with wood: tents (then cabins), a woodyard, a **coal mine on a dark seam**, a hunter's lodge, a cookhouse,
-  an infirmary, and heat hubs to warm the far corners. Tap a building to set its workers or upgrade it.
-- **Coal** runs the furnace: Low, Steady or Over. **Food** is eaten at dinner. **Hope** falls with losses and hunger.
-- **Haulers** take the sledge out once a day for coal and wood. **Storms** are forecast two days ahead. The
-  **Whiteout** comes on day 29. Survive to day 31 and the thaw scores your camp.
+- **Heat adds degrees.** The furnace adds +22° to +40° inside its ring (more per level). Below −5° people get colder:
+  sick, frostbitten, then lost for good (Story difficulty: never lost).
+- **Build and upgrade.** Everything takes time on the builder queue (one builder, two from furnace level 4). Nothing
+  can be above the furnace's level. Speed-ups from the bag cut the wait; the last minute is free.
+- **Collect** the bubbles over your buildings. **Claim** the quest card when it turns gold.
+- **Heroes** come from recruit tickets. Field manuals level them up, duplicates add stars, and each has a town skill
+  (faster building, more coal, warmer furnace...).
+- **The world map:** train guards at the barracks, send them to forests, coal fields and elk herds to gather, or
+  against beasts for manuals, chests and gems. Power decides fights.
+- **Every day:** the 7-day gift, five daily quests and a silver chest, and a two-day event (Frost Hunt, Coal Rush).
+- **Storms** come about every ten days; a **Great Blizzard** every tenth day, colder each time. Stock coal, burn Over.
 
 | Touch | Does |
 |---|---|
-| Tap a building | Round action buttons around it: Details, Upgrade, Workers, Move, Remove (the furnace: its burn) |
+| Tap a building | Round action buttons around it: Details, Upgrade (Lv N→N+1), Speed up, Train, Collect, Move, Remove |
 | Tap a bubble | Collect what a building made (🪵 🪨 🍖). Porters carry the rest in at noon and 17:30; a full store stops work |
 | Build → pick one | It appears in the camp as a ghost: drag it, then ✓ (✕ cancels). Red = can't go there |
-| Goal card → Go | Takes you straight to the next step; a hand shows where to tap |
+| Quest card → Go / Claim | Takes you straight to the next step; Claim opens the reward |
+| Bottom row | Heroes, Bag, Build, Quests, World (Town on the map) |
+| Left column | The builder queue, training and marches, with timers; tap Free when under a minute |
+| Right column | Daily gift, daily quests, the current event (red dots: something to claim) |
 | Drag / pinch | Look around (it glides) / zoom where your fingers are |
 | 1× / 2× / 3× | Game speed |
 
@@ -60,12 +63,12 @@ PocketSurvival keeps that first hour going for the whole game:
 
 ```
 python3 tools/serve.py        # http://localhost:48251/ at phone size (390×844); ?play skips the title, ?2d forces 2D, ?hq keeps full resolution
-node tools/winter.js 20       # twenty headless Winters on the real sim (add --lazy, --notap or --story)
+node tools/winter.js 20       # twenty headless towns, 30 days each, on the real sim (add --lazy, --notap, --story, --days=N)
 ```
 
 ## How it is built
 
-Plain JavaScript and three.js r159 (from jsDelivr, as the sister games load it), with no build step. The camp is seen
+Plain JavaScript and three.js r159 (from jsDelivr, as the sister games load it), with no build step. The town and the world map are seen
 from a fixed isometric angle: low-poly models, firelight, shadows, day and night, and storms. With no WebGL, or `?2d` in
 the address, a 2D view of the same camp takes over. It is a PWA with a network-first
 service worker, so it plays offline once it has loaded. It is hosted on GitHub Pages from `main`.

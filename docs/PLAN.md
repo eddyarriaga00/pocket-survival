@@ -21,6 +21,13 @@ Research behind every decision here: [RESEARCH.md](RESEARCH.md). Working status 
 
 ## 0. The owner's brief
 
+> **Change of direction (v0.6.0, 2026-12-07):** after playing v0.5.0 the owner said they really like Whiteout
+> Survival and didn't like how loot and interaction worked here. The game now follows the genre's town-builder loop
+> (timers, speed-ups, heroes, a world map with troops, power, quests, daily rewards, events) in an endless winter,
+> with original content. The "no timers" pillar below is retired; "nothing for sale" stays. Expeditions as skill runs
+> remain planned as world-map activities.
+
+
 > "PocketSurvival … basically a game like Whiteout Survival except better, use GitHub Pages, this is for mobile,
 > this is planning stage."
 

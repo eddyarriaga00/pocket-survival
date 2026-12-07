@@ -1,4 +1,15 @@
 [
+  { "id": "2026-12-07f", "v": "0.6.0", "date": "Dec 7", "name": "The town builder",
+    "lines": [
+      ["new", "Heroes: six to collect, with their own portraits. Recruit with tickets, level up with manuals, add stars with duplicates. Each has a town skill"],
+      ["new", "The world map: train guards at the new barracks, send them to forests, coal fields and elk herds, or hunt beasts for manuals and chests"],
+      ["new", "Every building now has levels 1 to 10. Building and upgrading take time; speed-ups cut it, and the last minute is free"],
+      ["new", "Power, a builder queue, a quest chain with rewards to claim, daily quests, a 7-day gift and two-day events"],
+      ["new", "Chests and a bag. Rewards burst out and fly into your resources"],
+      ["change", "The winter never ends: a storm about every ten days, a Great Blizzard every tenth day, colder each time"],
+      ["change", "No more haulers: gather on the world map instead"],
+      ["look", "A new screen: power and gems up top, gift, daily and event icons, a bottom bar, framed panels, level badges over buildings"]
+    ] },
   { "id": "2026-12-07e", "v": "0.5.0", "date": "Dec 7", "name": "A warmer-looking cold",
     "lines": [
       ["look", "Every building remodelled: log cabins with lit windows and icicles, a mine with a turning wheel and a coal cart, the cook's cauldron, the infirmary's flag"],
